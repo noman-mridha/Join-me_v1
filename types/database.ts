@@ -1,0 +1,933 @@
+// Generated from supabase/migrations with `supabase gen types typescript`. Regenerate after schema changes.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      activity_events: {
+        Row: {
+          area_id: number | null;
+          category_id: number;
+          happened_at: string;
+          id: number;
+          mode: Database["public"]["Enums"]["post_mode"];
+          people_count: number;
+          verb: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id?: number | null;
+          category_id: number;
+          happened_at?: string;
+          id?: never;
+          mode: Database["public"]["Enums"]["post_mode"];
+          people_count: number;
+          verb: string;
+        };
+        Update: {
+          area_id?: number | null;
+          category_id?: number;
+          happened_at?: string;
+          id?: never;
+          mode?: Database["public"]["Enums"]["post_mode"];
+          people_count?: number;
+          verb?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_events_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_events_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      areas: {
+        Row: {
+          id: number;
+          is_active: boolean;
+          lat: number;
+          lng: number;
+          name: string;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          is_active?: boolean;
+          lat: number;
+          lng: number;
+          name: string;
+          slug: string;
+        };
+        Update: {
+          id?: never;
+          is_active?: boolean;
+          lat?: number;
+          lng?: number;
+          name?: string;
+          slug?: string;
+        };
+        Relationships: [];
+      };
+      blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "blocks_blocked_id_fkey";
+            columns: ["blocked_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "blocks_blocker_id_fkey";
+            columns: ["blocker_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          created_by: string | null;
+          emoji: string | null;
+          id: number;
+          is_system: boolean;
+          name: string;
+          quiet_phrase: string;
+          slug: string;
+          sort_order: number;
+          supports_offline: boolean;
+          supports_online: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_by?: string | null;
+          emoji?: string | null;
+          id?: never;
+          is_system?: boolean;
+          name: string;
+          quiet_phrase: string;
+          slug: string;
+          sort_order?: number;
+          supports_offline?: boolean;
+          supports_online?: boolean;
+        };
+        Update: {
+          created_by?: string | null;
+          emoji?: string | null;
+          id?: never;
+          is_system?: boolean;
+          name?: string;
+          quiet_phrase?: string;
+          slug?: string;
+          sort_order?: number;
+          supports_offline?: boolean;
+          supports_online?: boolean;
+        };
+        Relationships: [];
+      };
+      conversation_members: {
+        Row: {
+          conversation_id: string;
+          last_read_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          last_read_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          last_read_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversation_members_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversation_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          created_at: string;
+          id: string;
+          join_user_id: string | null;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          match_id: string | null;
+          post_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          join_user_id?: string | null;
+          kind: Database["public"]["Enums"]["conversation_kind"];
+          match_id?: string | null;
+          post_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          join_user_id?: string | null;
+          kind?: Database["public"]["Enums"]["conversation_kind"];
+          match_id?: string | null;
+          post_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversations_join_user_id_fkey";
+            columns: ["join_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_match_id_fkey";
+            columns: ["match_id"];
+            isOneToOne: false;
+            referencedRelation: "quiet_matches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          id: number;
+          sender_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          id?: never;
+          sender_id: string;
+        };
+        Update: {
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          id?: never;
+          sender_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          id: number;
+          kind: string;
+          link: string | null;
+          read_at: string | null;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          link?: string | null;
+          read_at?: string | null;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          link?: string | null;
+          read_at?: string | null;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_joins: {
+        Row: {
+          created_at: string;
+          post_id: string;
+          status: Database["public"]["Enums"]["join_status"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          post_id: string;
+          status?: Database["public"]["Enums"]["join_status"];
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          post_id?: string;
+          status?: Database["public"]["Enums"]["join_status"];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "post_joins_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_joins_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      posts: {
+        Row: {
+          area_id: number | null;
+          category_id: number;
+          created_at: string;
+          ends_at: string;
+          group_id: string | null;
+          host_id: string;
+          id: string;
+          max_people: number | null;
+          meetup_happened: boolean | null;
+          mode: Database["public"]["Enums"]["post_mode"];
+          starts_at: string;
+          status: Database["public"]["Enums"]["post_status"];
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id?: number | null;
+          category_id: number;
+          created_at?: string;
+          ends_at: string;
+          group_id?: string | null;
+          host_id: string;
+          id?: string;
+          max_people?: number | null;
+          meetup_happened?: boolean | null;
+          mode: Database["public"]["Enums"]["post_mode"];
+          starts_at: string;
+          status?: Database["public"]["Enums"]["post_status"];
+          title: string;
+        };
+        Update: {
+          area_id?: number | null;
+          category_id?: number;
+          created_at?: string;
+          ends_at?: string;
+          group_id?: string | null;
+          host_id?: string;
+          id?: string;
+          max_people?: number | null;
+          meetup_happened?: boolean | null;
+          mode?: Database["public"]["Enums"]["post_mode"];
+          starts_at?: string;
+          status?: Database["public"]["Enums"]["post_status"];
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posts_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posts_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posts_host_id_fkey";
+            columns: ["host_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_interests: {
+        Row: {
+          category_id: number;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: number;
+          profile_id: string;
+        };
+        Update: {
+          category_id?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_interests_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profile_interests_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          area_id: number | null;
+          avatar_url: string | null;
+          bio: string | null;
+          created_at: string;
+          first_name: string | null;
+          hobbies: string[];
+          id: string;
+          is_banned: boolean;
+          is_verified: boolean;
+          onboarded_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id?: number | null;
+          avatar_url?: string | null;
+          bio?: string | null;
+          created_at?: string;
+          first_name?: string | null;
+          hobbies?: string[];
+          id: string;
+          is_banned?: boolean;
+          is_verified?: boolean;
+          onboarded_at?: string | null;
+        };
+        Update: {
+          area_id?: number | null;
+          avatar_url?: string | null;
+          bio?: string | null;
+          created_at?: string;
+          first_name?: string | null;
+          hobbies?: string[];
+          id?: string;
+          is_banned?: boolean;
+          is_verified?: boolean;
+          onboarded_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profiles_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "areas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      quiet_match_members: {
+        Row: {
+          answer: Database["public"]["Enums"]["match_answer"];
+          answered_at: string | null;
+          match_id: string;
+          tap_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer?: Database["public"]["Enums"]["match_answer"];
+          answered_at?: string | null;
+          match_id: string;
+          tap_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          answer?: Database["public"]["Enums"]["match_answer"];
+          answered_at?: string | null;
+          match_id?: string;
+          tap_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quiet_match_members_match_id_fkey";
+            columns: ["match_id"];
+            isOneToOne: false;
+            referencedRelation: "quiet_matches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiet_match_members_tap_id_fkey";
+            columns: ["tap_id"];
+            isOneToOne: false;
+            referencedRelation: "quiet_taps";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiet_match_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      quiet_matches: {
+        Row: {
+          area_id: number;
+          category_id: number;
+          conversation_id: string | null;
+          created_at: string;
+          expires_at: string;
+          for_date: string;
+          id: string;
+          status: Database["public"]["Enums"]["match_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id: number;
+          category_id: number;
+          conversation_id?: string | null;
+          created_at?: string;
+          expires_at: string;
+          for_date: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["match_status"];
+        };
+        Update: {
+          area_id?: number;
+          category_id?: number;
+          conversation_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          for_date?: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["match_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quiet_matches_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiet_matches_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      quiet_taps: {
+        Row: {
+          area_id: number;
+          category_id: number;
+          created_at: string;
+          expires_at: string;
+          for_date: string;
+          id: string;
+          match_id: string | null;
+          user_id: string;
+          withdrawn_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_id: number;
+          category_id: number;
+          created_at?: string;
+          expires_at: string;
+          for_date: string;
+          id?: string;
+          match_id?: string | null;
+          user_id: string;
+          withdrawn_at?: string | null;
+        };
+        Update: {
+          area_id?: number;
+          category_id?: number;
+          created_at?: string;
+          expires_at?: string;
+          for_date?: string;
+          id?: string;
+          match_id?: string | null;
+          user_id?: string;
+          withdrawn_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quiet_taps_area_id_fkey";
+            columns: ["area_id"];
+            isOneToOne: false;
+            referencedRelation: "areas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiet_taps_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiet_taps_match_id_fkey";
+            columns: ["match_id"];
+            isOneToOne: false;
+            referencedRelation: "quiet_matches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiet_taps_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          conversation_id: string | null;
+          created_at: string;
+          details: string | null;
+          id: number;
+          message_id: number | null;
+          post_id: string | null;
+          reason: string;
+          reported_user_id: string | null;
+          reporter_id: string;
+          status: Database["public"]["Enums"]["report_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id?: string | null;
+          created_at?: string;
+          details?: string | null;
+          id?: never;
+          message_id?: number | null;
+          post_id?: string | null;
+          reason: string;
+          reported_user_id?: string | null;
+          reporter_id: string;
+          status?: Database["public"]["Enums"]["report_status"];
+        };
+        Update: {
+          conversation_id?: string | null;
+          created_at?: string;
+          details?: string | null;
+          id?: never;
+          message_id?: number | null;
+          post_id?: string | null;
+          reason?: string;
+          reported_user_id?: string | null;
+          reporter_id?: string;
+          status?: Database["public"]["Enums"]["report_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reports_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_reported_user_id_fkey";
+            columns: ["reported_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      can_message: { Args: { c: string }; Returns: boolean };
+      confirm_join: { Args: { p_post_id: string; p_user_id: string }; Returns: undefined };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      get_feed: {
+        Args: {
+          p_area_id: number;
+          p_category_id?: number;
+          p_mode?: Database["public"]["Enums"]["post_mode"];
+        };
+        Returns: {
+          area_name: string;
+          category_name: string;
+          category_slug: string;
+          distance_km: number;
+          emoji: string;
+          ends_at: string;
+          host_avatar_url: string;
+          host_first_name: string;
+          host_id: string;
+          host_is_verified: boolean;
+          i_joined: boolean;
+          id: string;
+          joined_count: number;
+          mode: Database["public"]["Enums"]["post_mode"];
+          starts_at: string;
+          title: string;
+        }[];
+      };
+      get_hosted_count: { Args: { p_user_id: string }; Returns: number };
+      get_meetup_history: {
+        Args: { p_user_id: string };
+        Returns: {
+          area_name: string;
+          category_name: string;
+          emoji: string;
+          joined_count: number;
+          post_id: string;
+          starts_at: string;
+          title: string;
+        }[];
+      };
+      get_quiet_match: { Args: { p_match_id: string }; Returns: Json };
+      is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
+      is_conversation_member: { Args: { c: string }; Returns: boolean };
+      join_post: { Args: { p_post_id: string }; Returns: string };
+      mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
+      quiet_tap: { Args: { p_area_id: number; p_category_id: number }; Returns: Json };
+      respond_quiet_match: { Args: { p_match_id: string; p_yes: boolean }; Returns: Json };
+      withdraw_quiet_tap: { Args: { p_tap_id: string }; Returns: undefined };
+    };
+    Enums: {
+      conversation_kind: "join" | "quiet_match";
+      join_status: "joined" | "confirmed" | "left";
+      match_answer: "pending" | "yes" | "no";
+      match_status: "pending" | "confirmed" | "cancelled";
+      post_mode: "online" | "offline";
+      post_status: "active" | "cancelled";
+      report_status: "open" | "reviewed" | "actioned";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      conversation_kind: ["join", "quiet_match"],
+      join_status: ["joined", "confirmed", "left"],
+      match_answer: ["pending", "yes", "no"],
+      match_status: ["pending", "confirmed", "cancelled"],
+      post_mode: ["online", "offline"],
+      post_status: ["active", "cancelled"],
+      report_status: ["open", "reviewed", "actioned"],
+    },
+  },
+} as const;
