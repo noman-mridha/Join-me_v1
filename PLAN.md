@@ -1,7 +1,7 @@
 # Join Me: phase one plan
 
 Product scope for phase one
-Phase one is a mobile-first web app for about ten friends in one Dhaka neighborhood, built around one loop: see an activity, tap Join, chat, meet in public. The guiding idea is “it’s we, not I”, so there are no likes, followers or public counts of popularity.
+Phase one is a mobile-first web app (visitors can browse the feed and quiet tap screen; any action opens a log-in pop-up; sign-in is by phone number code once an SMS provider is set up, with email code as backup) for about ten friends in one Dhaka neighborhood, built around one loop: see an activity, tap Join, chat, meet in public. The guiding idea is “it’s we, not I”, so there are no likes, followers or public counts of popularity.
 In scope
 Feature	What it does in phase one
 Sign up	Email magic link or phone OTP, then first name, area and interests. Under one minute.
@@ -785,7 +785,7 @@ Phase one simplifications to know about: a new tapper does not join a match that
 Screens and components
 All screens are designed for a 360 to 430 px wide phone first, with a bottom tab bar (Home, Quiet, + Post, Chats, Me) and thumb-sized targets of at least 44 px. Desktop simply shows the same column centred.
 Design system
-• Feel: warm, calm, friendly. Soft off-white background, one warm accent colour (for example a marigold or terracotta) for Join and primary buttons, rounded 16 px cards.
+• Feel: modern, calm, trustworthy. Pure white background, a warm blue (#2E64D9, WCAG AA with white text) for Join and primary buttons, soft blue tint (#EEF4FF) for chips and selected states, near-black text, grey secondary text, rounded 16 px cards. (Changed from off-white and marigold at the owner's request.)
 • Type: a clear sans-serif with Bangla support such as Hind Siliguri or Noto Sans Bengali via next/font, so Bangla names render correctly. Base size 16 px so phones do not zoom on inputs.
 • Every list has a kind empty state, every button shows a loading state, every error is a plain sentence (“This plan is full”), never a code.
 • Respect the notch: use env(safe-area-inset-bottom) padding on the tab bar.

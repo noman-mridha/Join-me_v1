@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "See an activity, tap Join, chat, meet in public.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fbf7f2",
-    theme_color: "#fbf7f2",
+    background_color: "#ffffff",
+    theme_color: "#2e64d9",
     orientation: "portrait",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

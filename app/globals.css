@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
-/* Design tokens: warm, calm, friendly (PLAN.md "Design system") */
+/* Design tokens: clean white with a warm, trustworthy blue.
+   Accent #2E64D9 has 5.3:1 contrast with white text and on white (WCAG AA), and 4.8:1 on the soft tint. */
 @theme {
   --font-sans: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #fbf7f2;        /* soft off-white */
-  --color-surface: #ffffff;   /* cards */
-  --color-ink: #2b2420;       /* main text */
-  --color-muted: #7a6e66;     /* secondary text */
-  --color-line: #ece3d9;      /* borders */
-  --color-accent: #e0802a;    /* marigold: Join and primary buttons */
+  --color-bg: #ffffff;        /* pure white */
+  --color-surface: #ffffff;   /* cards (set apart by a light border and soft shadow) */
+  --color-ink: #0f172a;       /* near-black text */
+  --color-muted: #5b6577;     /* secondary text, 5.9:1 on white */
+  --color-line: #e6eaf1;      /* light grey borders */
+  --color-accent: #2e64d9;    /* warm blue: Join and primary buttons */
   --color-accent-ink: #ffffff;
-  --color-accent-soft: #fdebd7;
+  --color-accent-soft: #eef4ff; /* soft blue tint: chips, selected states, banners */
+  --color-warm: #f5a524;      /* small warm highlight, used sparingly */
 
   --radius-card: 1rem;        /* 16px rounded cards */
 }
