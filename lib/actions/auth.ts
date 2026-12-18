@@ -31,13 +31,18 @@ export async function verifyCode(_prev: LoginState, formData: FormData): Promise
   if (!parsed.success) return { step: "code", email, error: firstError(parsed.error) };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({
+  const { data, error } = await supabase.auth.verifyOtp({
     email: parsed.data.email,
     token: parsed.data.code,
     type: "email",
   });
-  if (error) return { step: "code", email, error: "That code didn't work. Check it or ask for a new one." };
-  redirect("/"); // proxy.ts sends new people on to /onboarding
+  if (error || !data.user) return { step: "code", email, error: "That code didn't work. Check it or ask for a new one." };
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("onboarded_at")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  redirect(profile?.onboarded_at ? "/" : "/onboarding");
 }
 
 export async function signOut() {
