@@ -27,3 +27,28 @@ export const onboardingSchema = z.object({
 export function firstError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Something went wrong. Please try again.";
 }
+
+const optionalNumber = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? undefined : v),
+  z.coerce.number().int().optional(),
+);
+
+export const postSchema = z
+  .object({
+    categoryId: z.coerce.number({ error: "Pick a category." }).int().positive("Pick a category."),
+    title: z
+      .string()
+      .trim()
+      .min(3, "Give your plan a short title.")
+      .max(LIMITS.title, `Keep the title under ${LIMITS.title} characters.`),
+    mode: z.enum(["online", "offline"], { error: "Pick online or offline." }),
+    areaId: optionalNumber,
+    when: z.enum(["in1h", "tonight", "tomorrow", "custom"], { error: "Pick a time." }),
+    custom: z.string().optional(),
+    maxPeople: optionalNumber.pipe(
+      z.number().min(2, "Max people must be at least 2.").max(20, "Max people can be up to 20.").optional(),
+    ),
+  })
+  .refine((p) => p.mode === "online" || (p.areaId ?? 0) > 0, {
+    message: "Pick an area for an offline plan.",
+  });

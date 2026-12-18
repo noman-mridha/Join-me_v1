@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { JoinButton } from "@/components/feed/JoinButton";
+import { friendlyTime } from "@/lib/time";
+
+export type FeedPost = {
+  id: string;
+  title: string;
+  emoji: string | null;
+  category_name: string;
+  mode: "online" | "offline";
+  area_name: string | null;
+  starts_at: string;
+  host_id: string;
+  host_first_name: string | null;
+  host_is_verified: boolean;
+  joined_count: number;
+  i_joined: boolean;
+};
+
+/** Leads with the activity, not a face. */
+export function PostCard({ post, me, chatId }: { post: FeedPost; me: string; chatId?: string }) {
+  const mine = post.host_id === me;
+  return (
+    <article className="rounded-card border border-line bg-surface p-4 shadow-sm">
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="text-3xl leading-none">
+          {post.emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold leading-snug">{post.title}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {mine ? (
+              "Your plan"
+            ) : (
+              <Link href={`/u/${post.host_id}`} className="underline-offset-2 hover:underline">
+                {post.host_first_name}
+                {post.host_is_verified && <span className="ml-1 text-accent">✓ Verified</span>}
+              </Link>
+            )}
+            {" · "}
+            {post.mode === "online" ? "Online" : post.area_name}
+          </p>
+          <p className="mt-0.5 text-sm">
+            <span className="font-medium">{friendlyTime(post.starts_at)}</span>
+            <span className="text-muted"> · {post.joined_count} joined</span>
+          </p>
+        </div>
+      </div>
+      <div className="mt-4">
+        {mine ? (
+          <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
+            See chats
+          </Link>
+        ) : post.i_joined && chatId ? (
+          <Link
+            href={`/chats/${chatId}`}
+            className="flex min-h-12 items-center justify-center rounded-card border border-accent font-semibold text-accent"
+          >
+            Open chat
+          </Link>
+        ) : (
+          <JoinButton postId={post.id} />
+        )}
+      </div>
+    </article>
+  );
+}
