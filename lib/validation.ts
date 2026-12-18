@@ -52,3 +52,36 @@ export const postSchema = z
   .refine((p) => p.mode === "online" || (p.areaId ?? 0) > 0, {
     message: "Pick an area for an offline plan.",
   });
+
+export const messageSchema = z.object({
+  conversationId: z.uuid(),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Type a message first.")
+    .max(LIMITS.message, `Messages can be up to ${LIMITS.message} characters.`),
+});
+
+export const reportSchema = z.object({
+  reportedUserId: z.uuid(),
+  conversationId: z.uuid().optional(),
+  reason: z.enum(["harassment", "spam", "unsafe", "fake", "other"], { error: "Pick a reason." }),
+  details: z.string().trim().max(500, "Keep the note under 500 characters.").optional(),
+});
+
+export const profileSchema = z.object({
+  firstName: onboardingSchema.shape.firstName,
+  areaId: onboardingSchema.shape.areaId,
+  bio: z.string().trim().max(LIMITS.bio, `Keep your bio under ${LIMITS.bio} characters.`),
+  interests: z.array(z.coerce.number().int().positive()).min(1, "Pick at least one interest."),
+  hobbies: z
+    .string()
+    .transform((s) =>
+      [...new Set(s.split(",").map((h) => h.trim().toLowerCase()).filter(Boolean))],
+    )
+    .pipe(
+      z
+        .array(z.string().max(24, "Keep each hobby short (24 characters)."))
+        .max(10, "Up to 10 hobbies, please."),
+    ),
+});

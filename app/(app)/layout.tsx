@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { TabBarFallback, TabBarLinks } from "@/components/ui/TabBar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -10,6 +11,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Link href="/" className="text-xl font-bold tracking-tight">
             Join <span className="text-accent">Me</span>
           </Link>
+          <div className="flex items-center gap-1">
+          <Suspense fallback={<span className="size-11" />}>
+            <NotificationBell />
+          </Suspense>
           <Link
             href="/me"
             aria-label="My profile"
@@ -17,6 +22,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           >
             🙂
           </Link>
+          </div>
         </div>
       </header>
 

@@ -24,3 +24,23 @@ export const TITLE_PLACEHOLDERS: Record<string, string> = {
 };
 
 export const DEFAULT_DURATION_HOURS = 2;
+
+/** Tapping one sends it straight away. */
+export const QUICK_REPLIES = [
+  "Hi, I’d love to join!",
+  "What time works?",
+  "Where exactly?",
+  "See you there!",
+  "Sorry, I can’t make it",
+] as const;
+
+export const REPORT_REASONS = [
+  { value: "harassment", label: "Harassment" },
+  { value: "spam", label: "Spam" },
+  { value: "unsafe", label: "Feels unsafe" },
+  { value: "fake", label: "Fake profile" },
+  { value: "other", label: "Other" },
+] as const;
+
+export const MAX_HOBBIES = 10;
+export const AVATAR_SIZE = 512;

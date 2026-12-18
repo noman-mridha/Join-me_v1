@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
-import { firstError, onboardingSchema } from "@/lib/validation";
+import { firstError, onboardingSchema, profileSchema } from "@/lib/validation";
 
 export type FormState = { error?: string };
 
@@ -36,4 +38,65 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
   if (error) return { error: "We couldn't save your profile. Please try again." };
 
   redirect("/");
+}
+
+export async function updateProfile(_prev: FormState & { saved?: boolean }, formData: FormData): Promise<FormState & { saved?: boolean }> {
+  const parsed = profileSchema.safeParse({
+    firstName: formData.get("firstName"),
+    areaId: formData.get("areaId"),
+    bio: formData.get("bio") ?? "",
+    interests: formData.getAll("interests"),
+    hobbies: formData.get("hobbies") ?? "",
+  });
+  if (!parsed.success) return { error: firstError(parsed.error) };
+  const { firstName, areaId, bio, interests, hobbies } = parsed.data;
+  const { supabase, userId } = await getMe();
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ first_name: firstName, area_id: areaId, bio: bio || null, hobbies })
+    .eq("id", userId);
+  if (error) return { error: "We couldn't save your profile. Please try again." };
+
+  await supabase.from("profile_interests").delete().eq("profile_id", userId);
+  const { error: interestError } = await supabase
+    .from("profile_interests")
+    .insert(interests.map((category_id) => ({ profile_id: userId, category_id })));
+  if (interestError) return { error: "We couldn't save your interests. Please try again." };
+
+  revalidatePath("/me");
+  return { saved: true };
+}
+
+const AVATAR_PATH = (userId: string) => `${userId}/avatar.jpg`;
+
+/** The browser already resized the photo to 512px JPEG. Stored at avatars/{user_id}/avatar.jpg. */
+export async function uploadAvatar(_prev: FormState, formData: FormData): Promise<FormState> {
+  const file = formData.get("avatar");
+  if (!(file instanceof File) || file.size === 0) return { error: "Pick a photo first." };
+  if (file.type !== "image/jpeg" || file.size > 1024 * 1024) return { error: "That photo is too big. Try another one." };
+  const { supabase, userId } = await getMe();
+  const path = AVATAR_PATH(userId);
+  const { error } = await supabase.storage
+    .from("avatars")
+    .upload(path, file, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+  if (error) return { error: "We couldn't upload your photo. Please try again." };
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  const { error: saveError } = await supabase
+    .from("profiles")
+    .update({ avatar_url: `${data.publicUrl}?v=${Date.now()}` })
+    .eq("id", userId);
+  if (saveError) return { error: "We couldn't save your photo. Please try again." };
+  revalidatePath("/me");
+  return {};
+}
+
+/** Removes the photo file first (the database function can't), then the account and everything in it. */
+export async function deleteAccount(): Promise<FormState> {
+  const { supabase, userId } = await getMe();
+  await supabase.storage.from("avatars").remove([AVATAR_PATH(userId)]);
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return { error: "We couldn't delete your account. Please try again." };
+  await supabase.auth.signOut();
+  redirect("/login");
 }

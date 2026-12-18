@@ -13,12 +13,15 @@ export const metadata: Metadata = {
   title: "Join Me",
   description: "See an activity, tap Join, chat, meet in public.",
   appleWebApp: { capable: true, title: "Join Me", statusBarStyle: "default" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Keeps the chat composer above the phone keyboard.
+  interactiveWidget: "resizes-content",
   themeColor: "#fbf7f2",
 };
 
