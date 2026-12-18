@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LoginButton } from "@/components/auth/LoginGate";
 import { AreaPicker } from "@/components/feed/AreaPicker";
 import { FilterRow } from "@/components/feed/FilterRow";
 import { HostPrompt } from "@/components/feed/HostPrompt";
 import { PostCard } from "@/components/feed/PostCard";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
-import { getFeedAreaId, getMe } from "@/lib/me";
+import { getFeedAreaId, getMe, getViewer } from "@/lib/me";
 import { isoDaysAgo } from "@/lib/time";
 
 type Search = { c?: string; m?: string };
@@ -13,6 +14,8 @@ type Search = { c?: string; m?: string };
 async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const { c, m } = await searchParams;
   const mode = m === "online" || m === "offline" ? m : undefined;
+  const viewer = await getViewer();
+  if (!viewer.userId) return <GuestFeed c={c} mode={mode} />;
   const { supabase, userId, areaId: myArea } = await getMe();
   const areaId = await getFeedAreaId(myArea);
   const weekAgo = isoDaysAgo(7);
@@ -82,6 +85,64 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
               Quiet tap
             </Link>
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What a visitor sees: activities only, never who posted them. */
+async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" }) {
+  const { supabase } = await getViewer();
+  const areaId = await getFeedAreaId(null);
+  const [{ data: areas }, { data: categories }, { data: events }] = await Promise.all([
+    supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("categories").select("id, slug, name, emoji, quiet_phrase").eq("is_system", true).order("sort_order"),
+    supabase
+      .from("activity_events")
+      .select("verb, people_count, category_id, area_id")
+      .gte("happened_at", isoDaysAgo(7))
+      .order("happened_at", { ascending: false })
+      .limit(10),
+  ]);
+  const category = categories?.find((x) => x.slug === c);
+  const { data: posts } = await supabase.rpc("get_public_feed", {
+    p_area_id: areaId ?? undefined,
+    p_category_id: category?.id,
+    p_mode: mode,
+  });
+  const catName = new Map((categories ?? []).map((x) => [x.id, x]));
+  const areaName = new Map((areas ?? []).map((x) => [x.id, x.name]));
+  const lines = (events ?? []).map((e) => {
+    const cat = catName.get(e.category_id);
+    const where = e.area_id ? ` in ${areaName.get(e.area_id)}` : " online";
+    return e.verb === "met"
+      ? `${e.people_count} people just met for ${cat?.name.toLowerCase()}${where}`
+      : `${e.people_count} people planned to ${cat?.quiet_phrase}${where}`;
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-card border border-accent/40 bg-accent-soft p-4">
+        <p className="font-semibold">Welcome to Join Me 👋</p>
+        <p className="mt-1 text-sm">
+          Look around freely. To join a plan, post one or chat, log in with a quick code. Only your first name and area
+          are ever shown.
+        </p>
+      </div>
+      <AreaPicker areas={areas ?? []} value={areaId} />
+      <SocialProofStrip lines={lines} />
+      <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
+      {posts && posts.length > 0 ? (
+        posts.map((p) => <PostCard key={p.id} post={p} guest />)
+      ) : (
+        <div className="rounded-card border border-line bg-surface p-6 text-center">
+          <p className="font-medium">No plans nearby yet. Log in to start the first one.</p>
+          <LoginButton
+            label="Log in"
+            reason="Log in to start a plan"
+            className="mt-4 min-h-11 w-full rounded-card bg-accent font-semibold text-accent-ink"
+          />
         </div>
       )}
     </div>

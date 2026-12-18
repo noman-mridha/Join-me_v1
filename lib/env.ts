@@ -9,3 +9,6 @@ export const SUPABASE_KEY = required(
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );
+
+/** Phone sign-in needs an SMS provider in Supabase. Set NEXT_PUBLIC_PHONE_LOGIN=on once it is set up. */
+export const PHONE_LOGIN = process.env.NEXT_PUBLIC_PHONE_LOGIN === "on";

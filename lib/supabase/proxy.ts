@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
 const PUBLIC_PATHS = ["/login"];
+// Visitors may look around these pages; any action asks them to log in.
+const BROWSE_PATHS = ["/", "/quiet"];
 
 /**
  * Runs before every page: refreshes the session cookie, then
@@ -44,7 +46,14 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  if (!userId) return isPublic ? response : redirectTo("/login");
+  if (!userId) {
+    if (isPublic || BROWSE_PATHS.includes(path)) return response;
+    const login = redirectTo("/login");
+    const url = new URL(login.headers.get("location")!);
+    url.searchParams.set("next", path);
+    login.headers.set("location", url.toString());
+    return login;
+  }
   if (isPublic) return redirectTo("/");
 
   const { data: profile } = await supabase

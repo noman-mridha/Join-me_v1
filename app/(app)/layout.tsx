@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LoginGateProvider, MemberLink } from "@/components/auth/LoginGate";
+import { PHONE_LOGIN } from "@/lib/env";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { TabBarFallback, TabBarLinks } from "@/components/ui/TabBar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <LoginGateProvider phoneEnabled={PHONE_LOGIN}>
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-14 max-w-md items-center justify-between px-4">
@@ -15,13 +18,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={<span className="size-11" />}>
             <NotificationBell />
           </Suspense>
-          <Link
+          <MemberLink
             href="/me"
+            reason="Log in to see your profile"
             aria-label="My profile"
             className="flex size-11 items-center justify-center rounded-full bg-accent-soft text-lg"
           >
             🙂
-          </Link>
+          </MemberLink>
           </div>
         </div>
       </header>
@@ -37,5 +41,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </Suspense>
       </nav>
     </div>
+    </LoginGateProvider>
   );
 }

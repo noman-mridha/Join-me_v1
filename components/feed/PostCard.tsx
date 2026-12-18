@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { friendlyTime } from "@/lib/time";
 
@@ -10,16 +11,26 @@ export type FeedPost = {
   mode: "online" | "offline";
   area_name: string | null;
   starts_at: string;
-  host_id: string;
-  host_first_name: string | null;
-  host_is_verified: boolean;
+  host_id?: string;
+  host_first_name?: string | null;
+  host_is_verified?: boolean;
   joined_count: number;
-  i_joined: boolean;
+  i_joined?: boolean;
 };
 
 /** Leads with the activity, not a face. */
-export function PostCard({ post, me, chatId }: { post: FeedPost; me: string; chatId?: string }) {
-  const mine = post.host_id === me;
+export function PostCard({
+  post,
+  me,
+  chatId,
+  guest = false,
+}: {
+  post: FeedPost;
+  me?: string;
+  chatId?: string;
+  guest?: boolean;
+}) {
+  const mine = !guest && post.host_id === me;
   return (
     <article className="rounded-card border border-line bg-surface p-4 shadow-sm">
       <div className="flex items-start gap-3">
@@ -29,7 +40,9 @@ export function PostCard({ post, me, chatId }: { post: FeedPost; me: string; cha
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold leading-snug">{post.title}</h2>
           <p className="mt-1 text-sm text-muted">
-            {mine ? (
+            {guest ? (
+              post.category_name
+            ) : mine ? (
               "Your plan"
             ) : (
               <Link href={`/u/${post.host_id}`} className="underline-offset-2 hover:underline">
@@ -47,7 +60,13 @@ export function PostCard({ post, me, chatId }: { post: FeedPost; me: string; cha
         </div>
       </div>
       <div className="mt-4">
-        {mine ? (
+        {guest ? (
+          <LoginButton
+            label="Join"
+            reason="Log in to join this plan"
+            className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
+          />
+        ) : mine ? (
           <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
             See chats
           </Link>

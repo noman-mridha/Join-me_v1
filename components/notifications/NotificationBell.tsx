@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLoginGate } from "@/components/auth/LoginGate";
 import { createClient } from "@/lib/supabase/client";
 
 /** Bell with the unread count. Updates live, and shows a browser notification if the user turned them on. */
 export function NotificationBell() {
   const pathname = usePathname();
   const [count, setCount] = useState(0);
+  const { signedIn, ask } = useLoginGate();
 
   useEffect(() => {
     const supabase = createClient();
@@ -49,7 +51,19 @@ export function NotificationBell() {
       active = false;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [pathname]);
+  }, [pathname, signedIn]);
+
+  if (signedIn === false) {
+    return (
+      <button
+        type="button"
+        onClick={() => ask("Log in to Join Me")}
+        className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink"
+      >
+        Log in
+      </button>
+    );
+  }
 
   return (
     <Link

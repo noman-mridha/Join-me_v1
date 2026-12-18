@@ -4,7 +4,9 @@ import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { DeleteAccount } from "@/components/profile/DeleteAccount";
 import { EditProfileForm } from "@/components/profile/EditProfileForm";
 import { ProfileView } from "@/components/profile/ProfileView";
+import { VerifyContact } from "@/components/profile/VerifyContact";
 import { unblockUser } from "@/lib/actions/safety";
+import { PHONE_LOGIN } from "@/lib/env";
 import { getMe } from "@/lib/me";
 
 async function Me() {
@@ -18,6 +20,9 @@ async function Me() {
       supabase.from("categories").select("id, name, emoji").eq("is_system", true).order("sort_order"),
       supabase.rpc("get_my_blocks"),
     ]);
+  const { data: auth } = await supabase.auth.getUser();
+  const emailOk = Boolean(auth.user?.email && auth.user.email_confirmed_at);
+  const phoneOk = Boolean(auth.user?.phone && auth.user.phone_confirmed_at);
 
   return (
     <div className="space-y-8">
@@ -37,6 +42,23 @@ async function Me() {
           </div>
         </details>
       )}
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">Your account</h2>
+        <p className="text-sm text-muted">Only you can see this. Others only ever see your first name and area.</p>
+        <div className="space-y-2 rounded-card border border-line bg-surface p-4">
+          {(phoneOk || PHONE_LOGIN) && (
+            <div>
+              <p className="text-sm font-medium">Phone number</p>
+              {phoneOk ? <p className="text-sm text-green-700">Verified ✓</p> : <VerifyContact kind="phone" />}
+            </div>
+          )}
+          <div>
+            <p className="text-sm font-medium">Email</p>
+            {emailOk ? <p className="text-sm text-green-700">Verified ✓</p> : <VerifyContact kind="email" />}
+          </div>
+        </div>
+      </section>
 
       <section>
         <h2 className="mb-2 font-semibold">Blocked people</h2>

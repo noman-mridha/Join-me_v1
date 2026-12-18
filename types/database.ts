@@ -812,6 +812,25 @@ export type Database = {
           unread: boolean;
         }[];
       };
+      get_public_feed: {
+        Args: {
+          p_area_id?: number;
+          p_category_id?: number;
+          p_mode?: Database["public"]["Enums"]["post_mode"];
+        };
+        Returns: {
+          area_name: string;
+          category_name: string;
+          category_slug: string;
+          distance_km: number;
+          emoji: string;
+          id: string;
+          joined_count: number;
+          mode: Database["public"]["Enums"]["post_mode"];
+          starts_at: string;
+          title: string;
+        }[];
+      };
       get_quiet_match: { Args: { p_match_id: string }; Returns: Json };
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
       is_conversation_member: { Args: { c: string }; Returns: boolean };

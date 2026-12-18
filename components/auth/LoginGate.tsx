@@ -1,0 +1,94 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { LoginForm } from "@/components/auth/LoginForm";
+import { Sheet } from "@/components/ui/Sheet";
+import { createClient } from "@/lib/supabase/client";
+
+type Gate = { signedIn: boolean | null; ask: (reason?: string) => void };
+const GateContext = createContext<Gate>({ signedIn: null, ask: () => {} });
+
+/** Visitors can look around. Any action opens this "log in to continue" sheet. */
+export function LoginGateProvider({ phoneEnabled, children }: { phoneEnabled: boolean; children: React.ReactNode }) {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
+  const [next, setNext] = useState("/");
+
+  useEffect(() => {
+    const supabase = createClient();
+    void supabase.auth.getClaims().then(({ data }) => setSignedIn(Boolean(data?.claims.sub)));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const router = useRouter();
+  const done = useCallback(
+    (to: string) => {
+      setReason(null);
+      setSignedIn(true);
+      router.push(to);
+      router.refresh();
+    },
+    [router],
+  );
+
+  const ask = useCallback((why?: string) => {
+    setNext(window.location.pathname + window.location.search);
+    setReason(why ?? "Log in to continue");
+  }, []);
+
+  return (
+    <GateContext.Provider value={{ signedIn, ask }}>
+      {children}
+      <Sheet open={reason !== null} onClose={() => setReason(null)} title={reason ?? "Log in"}>
+        <p className="text-muted">It takes under a minute. You only need your first name and area to get started.</p>
+        {reason !== null && <LoginForm next={next} phoneEnabled={phoneEnabled} onDone={done} />}
+      </Sheet>
+    </GateContext.Provider>
+  );
+}
+
+export function useLoginGate() {
+  return useContext(GateContext);
+}
+
+/** A link for members; for visitors it opens the log-in sheet instead. */
+export function MemberLink({
+  href,
+  reason,
+  className,
+  children,
+  ...rest
+}: { href: string; reason: string; className?: string; children: React.ReactNode } & Omit<
+  React.ComponentProps<typeof Link>,
+  "href"
+>) {
+  const { signedIn, ask } = useLoginGate();
+  return (
+    <Link
+      href={href}
+      className={className}
+      onClick={(e) => {
+        if (signedIn === false && reason) {
+          e.preventDefault();
+          ask(reason);
+        }
+      }}
+      {...rest}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** A full-width button that asks a visitor to log in, e.g. "Join". */
+export function LoginButton({ label, reason, className }: { label: string; reason: string; className?: string }) {
+  const { ask } = useLoginGate();
+  return (
+    <button type="button" onClick={() => ask(reason)} className={className}>
+      {label}
+    </button>
+  );
+}

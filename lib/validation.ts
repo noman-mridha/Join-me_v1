@@ -5,9 +5,18 @@ export const emailSchema = z.object({
   email: z.email("Please enter a valid email address.").trim().toLowerCase(),
 });
 
-export const codeSchema = emailSchema.extend({
+export const codeOnlySchema = z.object({
   // Supabase sends 6 digits by default; allow up to 8 in case the project setting differs.
-  code: z.string().trim().regex(/^\d{6,8}$/, "Enter the code from the email."),
+  code: z.string().trim().regex(/^\d{6,8}$/, "Enter the 6-digit code we sent you."),
+});
+
+/** Bangladesh mobile numbers: 01712345678, +8801712345678 or 8801712345678 all become +8801712345678. */
+export const phoneSchema = z.object({
+  phone: z
+    .string()
+    .transform((s) => s.replace(/[\s-]/g, ""))
+    .pipe(z.string().regex(/^(?:\+?880|0)?1[3-9]\d{8}$/, "Enter a Bangladesh mobile number, like 01712 345678."))
+    .transform((s) => "+880" + s.slice(-10)),
 });
 
 export const onboardingSchema = z.object({

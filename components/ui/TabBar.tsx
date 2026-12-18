@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { MemberLink } from "@/components/auth/LoginGate";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "Home", icon: "🏠" },
-  { href: "/quiet", label: "Quiet", icon: "🤫" },
-  { href: "/new", label: "Post", icon: "＋", primary: true },
-  { href: "/chats", label: "Chats", icon: "💬" },
-  { href: "/me", label: "Me", icon: "🙂" },
+  { href: "/", label: "Home", icon: "🏠", reason: "" },
+  { href: "/quiet", label: "Quiet", icon: "🤫", reason: "" },
+  { href: "/new", label: "Post", icon: "＋", primary: true, reason: "Log in to post a plan" },
+  { href: "/chats", label: "Chats", icon: "💬", reason: "Log in to see your chats" },
+  { href: "/me", label: "Me", icon: "🙂", reason: "Log in to see your profile" },
 ] as const;
 
 function isActive(pathname: string | null, href: string) {
@@ -23,8 +23,9 @@ function Tabs({ pathname }: { pathname: string | null }) {
         const active = isActive(pathname, tab.href);
         return (
           <li key={tab.href} className="flex-1">
-            <Link
+            <MemberLink
               href={tab.href}
+              reason={tab.reason}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${
                 active ? "font-semibold text-accent" : "text-muted"
@@ -40,7 +41,7 @@ function Tabs({ pathname }: { pathname: string | null }) {
                 </span>
               )}
               <span>{tab.label}</span>
-            </Link>
+            </MemberLink>
           </li>
         );
       })}

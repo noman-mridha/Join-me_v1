@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { useLoginGate } from "@/components/auth/LoginGate";
 import { quietTap, withdrawTap, type QuietState } from "@/lib/actions/quiet";
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
   emoji: string | null;
   phrase: string;
   tap: { id: string; matchId: string | null } | null;
+  guest?: boolean;
 };
 
 function TapButton({ emoji, phrase }: { emoji: string | null; phrase: string }) {
@@ -27,8 +29,22 @@ function TapButton({ emoji, phrase }: { emoji: string | null; phrase: string }) 
 }
 
 /** One soft tile. Tapped tiles say "Waiting quietly…" with Undo. */
-export function QuietTile({ categoryId, emoji, phrase, tap }: Props) {
+export function QuietTile({ categoryId, emoji, phrase, tap, guest = false }: Props) {
   const [state, action] = useActionState(quietTap, {} as QuietState);
+  const { ask } = useLoginGate();
+
+  if (guest) {
+    return (
+      <button
+        type="button"
+        onClick={() => ask("Log in to tap quietly")}
+        className="flex min-h-28 w-full flex-col items-start justify-between rounded-card border border-line bg-surface p-4 text-left shadow-sm"
+      >
+        <span aria-hidden className="text-3xl">{emoji}</span>
+        <span className="font-medium">I&apos;m free to {phrase} tonight</span>
+      </button>
+    );
+  }
 
   if (tap?.matchId) {
     return (

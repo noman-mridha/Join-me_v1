@@ -285,7 +285,8 @@
       // Sign-in emails show a 6-digit code (same text to paste into the hosted dashboard).
       "template": {
         "magic_link": { "subject": "Your Join Me code", "content_path": "./supabase/templates/code.html" },
-        "confirmation": { "subject": "Your Join Me code", "content_path": "./supabase/templates/code.html" }
+        "confirmation": { "subject": "Your Join Me code", "content_path": "./supabase/templates/code.html" },
+        "email_change": { "subject": "Your Join Me code", "content_path": "./supabase/templates/code.html" }
       },
 
       // Uncomment to customize notification email template

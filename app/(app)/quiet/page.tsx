@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { QuietTile } from "@/components/quiet/QuietTile";
-import { getMe } from "@/lib/me";
+import { getMe, getViewer } from "@/lib/me";
 import { dhakaAt } from "@/lib/time";
 
 function dhakaToday(): string {
@@ -8,7 +8,24 @@ function dhakaToday(): string {
   return dhakaAt(6).toISOString().slice(0, 10);
 }
 
+async function GuestTiles() {
+  const { supabase } = await getViewer();
+  const { data: categories } = await supabase
+    .from("categories")
+    .select("id, emoji, quiet_phrase")
+    .eq("is_system", true)
+    .order("sort_order");
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {(categories ?? []).map((c) => (
+        <QuietTile key={c.id} categoryId={c.id} emoji={c.emoji} phrase={c.quiet_phrase} tap={null} guest />
+      ))}
+    </div>
+  );
+}
+
 async function Tiles() {
+  if (!(await getViewer()).userId) return <GuestTiles />;
   const { supabase, userId, areaId } = await getMe();
   const [{ data: categories }, { data: area }, { data: taps }] = await Promise.all([
     supabase.from("categories").select("id, emoji, quiet_phrase, supports_offline").eq("is_system", true).order("sort_order"),
