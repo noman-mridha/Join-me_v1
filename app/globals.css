@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Design tokens: warm, calm, friendly (PLAN.md "Design system") */
+@theme {
+  --font-sans: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #fbf7f2;        /* soft off-white */
+  --color-surface: #ffffff;   /* cards */
+  --color-ink: #2b2420;       /* main text */
+  --color-muted: #7a6e66;     /* secondary text */
+  --color-line: #ece3d9;      /* borders */
+  --color-accent: #e0802a;    /* marigold: Join and primary buttons */
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #fdebd7;
+
+  --radius-card: 1rem;        /* 16px rounded cards */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 16px; /* 16px so phones don't zoom on inputs */
+}

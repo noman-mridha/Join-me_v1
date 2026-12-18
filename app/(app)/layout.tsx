@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { TabBarFallback, TabBarLinks } from "@/components/ui/TabBar";
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-10 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-md items-center justify-between px-4">
+          <Link href="/" className="text-xl font-bold tracking-tight">
+            Join <span className="text-accent">Me</span>
+          </Link>
+          <Link
+            href="/me"
+            aria-label="My profile"
+            className="flex size-11 items-center justify-center rounded-full bg-accent-soft text-lg"
+          >
+            🙂
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-4">{children}</main>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+      >
+        <Suspense fallback={<TabBarFallback />}>
+          <TabBarLinks />
+        </Suspense>
+      </nav>
+    </div>
+  );
+}

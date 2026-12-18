@@ -1,0 +1,15 @@
+import type { MetadataRoute } from "next";
+
+// Lets friends "Add to Home Screen" so Join Me opens like an app.
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Join Me",
+    short_name: "Join Me",
+    description: "See an activity, tap Join, chat, meet in public.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#fbf7f2",
+    theme_color: "#fbf7f2",
+    icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
+  };
+}
