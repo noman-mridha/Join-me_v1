@@ -475,7 +475,6 @@ export type Database = {
           onboarded_at: string | null;
           terms_accepted_at: string | null;
           terms_version: string | null;
-          time_zone: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -491,7 +490,6 @@ export type Database = {
           onboarded_at?: string | null;
           terms_accepted_at?: string | null;
           terms_version?: string | null;
-          time_zone?: string | null;
         };
         Update: {
           area_id?: number | null;
@@ -506,7 +504,6 @@ export type Database = {
           onboarded_at?: string | null;
           terms_accepted_at?: string | null;
           terms_version?: string | null;
-          time_zone?: string | null;
         };
         Relationships: [
           {
@@ -876,7 +873,7 @@ export type Database = {
       is_conversation_member: { Args: { c: string }; Returns: boolean };
       join_post: { Args: { p_post_id: string }; Returns: string };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
-      quiet_tap: { Args: { p_category_id: number; p_free_for: string; p_time_zone?: string }; Returns: Json };
+      quiet_tap: { Args: { p_category_id: number; p_free_for: string }; Returns: Json };
       respond_quiet_match: { Args: { p_match_id: string; p_yes: boolean }; Returns: Json };
       withdraw_quiet_tap: { Args: { p_tap_id: string }; Returns: undefined };
     };

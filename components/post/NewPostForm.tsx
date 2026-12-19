@@ -21,15 +21,13 @@ type Props = {
   areas: { id: number; name: string }[];
   myArea: number | null;
   minLocal: string;
-  /** Readable name of the poster's time zone, e.g. "Dhaka". */
-  zone: string;
   initialCategoryId?: number | null;
 };
 
 const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 text-base outline-none focus:border-accent";
 const pill = "flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-accent";
 
-export function NewPostForm({ categories, areas, myArea, minLocal, zone, initialCategoryId = null }: Props) {
+export function NewPostForm({ categories, areas, myArea, minLocal, initialCategoryId = null }: Props) {
   const [state, action] = useActionState(createPost, {} as FormState);
   const [catId, setCatId] = useState<number | null>(initialCategoryId);
   const [mode, setMode] = useState<"online" | "offline">("offline");
@@ -46,7 +44,7 @@ export function NewPostForm({ categories, areas, myArea, minLocal, zone, initial
   ] as const;
   const whenHelp = {
     now: "Starts now and lasts 2 hours.",
-    custom: `Lasts 2 hours from the time you pick (${zone} time). Others see it in their own time.`,
+    custom: "Lasts 2 hours from the time you pick (Dhaka time).",
     flexible: "Agree on a time with the people who join. The plan stays open for 7 days.",
   }[when];
 

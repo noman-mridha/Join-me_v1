@@ -10,10 +10,7 @@ export async function ProfileView({
   supabase,
   userId,
   showSafety = false,
-  tz,
 }: {
-  /** The viewer's time zone. */
-  tz: string;
   supabase: Client;
   userId: string;
   /** Show Report and Block (someone else's profile). */
@@ -81,7 +78,7 @@ export async function ProfileView({
               <li key={h.post_id} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <span aria-hidden className="text-xl">{h.emoji}</span>
                 <span>
-                  {h.title} · {h.joined_count} {h.joined_count === 1 ? "person" : "people"} joined · {friendlyDay(h.starts_at, tz)}
+                  {h.title} · {h.joined_count} {h.joined_count === 1 ? "person" : "people"} joined · {friendlyDay(h.starts_at)}
                 </span>
               </li>
             ))}

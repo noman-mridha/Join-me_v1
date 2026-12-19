@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AREA_COOKIE, DEFAULT_DURATION_HOURS, FLEXIBLE_OPEN_DAYS } from "@/lib/constants";
 import { getMe } from "@/lib/me";
-import { parseLocal } from "@/lib/time";
+import { parseDhakaLocal } from "@/lib/time";
 import { firstError, postSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/actions/profile";
 
@@ -15,12 +15,12 @@ function friendly(error: { code?: string; message: string }, fallback: string) {
 }
 
 /** Start and end of a new plan, or a message to show if the time can't work. */
-function planWindow(when: string, custom: string | undefined, tz: string): { start: Date; end: Date } | string {
+function planWindow(when: string, custom: string | undefined): { start: Date; end: Date } | string {
   const now = new Date();
   const hours = (h: number, from: Date) => new Date(from.getTime() + h * 60 * 60 * 1000);
   if (when === "now") return { start: now, end: hours(DEFAULT_DURATION_HOURS, now) };
   if (when === "flexible") return { start: now, end: hours(FLEXIBLE_OPEN_DAYS * 24, now) };
-  const d = custom ? parseLocal(custom, tz) : null;
+  const d = custom ? parseDhakaLocal(custom) : null;
   if (!d) return "Please pick a day and time.";
   if (d.getTime() < now.getTime() - 10 * 60 * 1000) return "That time has passed. Pick a later one.";
   return { start: d, end: hours(DEFAULT_DURATION_HOURS, d) };
@@ -31,11 +31,11 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
   if (!parsed.success) return { error: firstError(parsed.error) };
   const p = parsed.data;
 
-  const { supabase, userId, timeZone } = await getMe();
-  const window = planWindow(p.when, p.custom, timeZone);
+  const window = planWindow(p.when, p.custom);
   if (typeof window === "string") return { error: window };
   const { start, end } = window;
 
+  const { supabase, userId } = await getMe();
   const { error } = await supabase.from("posts").insert({
     host_id: userId,
     category_id: p.categoryId,

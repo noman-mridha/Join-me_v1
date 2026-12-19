@@ -11,9 +11,6 @@ export const TIME_ZONE = "Asia/Dhaka";
 
 export const AREA_COOKIE = "jm_area";
 
-/** The phone's time zone, set in the browser so pages can show local times. */
-export const TZ_COOKIE = "jm_tz";
-
 /** Suggested titles per category, nudging toward public places. */
 export const TITLE_PLACEHOLDERS: Record<string, string> = {
   chess: "Chess at the tea stall",

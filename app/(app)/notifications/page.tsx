@@ -20,7 +20,7 @@ function safeLink(link: string | null) {
 }
 
 async function NotificationList() {
-  const { supabase, userId, timeZone } = await getMe();
+  const { supabase, userId } = await getMe();
   const { data: rows } = await supabase
     .from("notifications")
     .select("id, kind, title, body, link, read_at, created_at")
@@ -45,7 +45,7 @@ async function NotificationList() {
               <div className="min-w-0 flex-1">
                 <p className={n.read_at ? "font-medium" : "font-semibold"}>{n.title}</p>
                 {n.body && <p className="text-sm text-muted">{n.body}</p>}
-                <p className="text-xs text-muted">{friendlyTime(n.created_at, timeZone)}</p>
+                <p className="text-xs text-muted">{friendlyTime(n.created_at)}</p>
               </div>
               {!n.read_at && (
                 <span className="size-2.5 shrink-0 rounded-full bg-accent">

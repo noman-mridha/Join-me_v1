@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { NewPostForm } from "@/components/post/NewPostForm";
 import { getMe } from "@/lib/me";
-import { localNow, zoneName } from "@/lib/time";
+import { dhakaLocalNow } from "@/lib/time";
 
 async function NewPost({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
   const { c } = await searchParams;
-  const { supabase, areaId, timeZone } = await getMe();
+  const { supabase, areaId } = await getMe();
   const [{ data: categories }, { data: areas }] = await Promise.all([
     supabase
       .from("categories")
@@ -22,8 +22,7 @@ async function NewPost({ searchParams }: { searchParams: Promise<{ c?: string | 
       categories={categories ?? []}
       areas={areas ?? []}
       myArea={areaId}
-      minLocal={localNow(timeZone)}
-      zone={zoneName(timeZone)}
+      minLocal={dhakaLocalNow()}
     />
   );
 }

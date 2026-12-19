@@ -5,7 +5,7 @@ import { getMe } from "@/lib/me";
 import { friendlyTime } from "@/lib/time";
 
 async function ChatList() {
-  const { supabase, timeZone } = await getMe();
+  const { supabase } = await getMe();
   const { data: chats } = await supabase.rpc("get_my_chats");
   if (!chats || chats.length === 0) {
     return (
@@ -27,7 +27,7 @@ async function ChatList() {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
                 <p className={`truncate ${c.unread ? "font-semibold" : "font-medium"}`}>{c.title}</p>
-                {c.last_at && <span className="shrink-0 text-xs text-muted">{friendlyTime(c.last_at, timeZone)}</span>}
+                {c.last_at && <span className="shrink-0 text-xs text-muted">{friendlyTime(c.last_at)}</span>}
               </div>
               <p className="truncate text-sm text-muted">
                 {c.names ? `${c.names}: ` : ""}
