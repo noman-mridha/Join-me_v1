@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { FREE_FOR } from "@/lib/constants";
 import { friendly } from "@/lib/errors";
 import { getMe } from "@/lib/me";
 
@@ -10,8 +11,10 @@ export type QuietState = { error?: string; status?: string; matchId?: string };
 export async function quietTap(_prev: QuietState, formData: FormData): Promise<QuietState> {
   const categoryId = Number(formData.get("categoryId"));
   if (!Number.isInteger(categoryId) || categoryId <= 0) return { error: "Pick something to do." };
-  const { supabase, areaId } = await getMe();
-  const { data, error } = await supabase.rpc("quiet_tap", { p_category_id: categoryId, p_area_id: areaId });
+  const freeFor = String(formData.get("freeFor") ?? "");
+  if (!FREE_FOR.some((f) => f.value === freeFor)) return { error: "Pick how long you are free." };
+  const { supabase } = await getMe();
+  const { data, error } = await supabase.rpc("quiet_tap", { p_category_id: categoryId, p_free_for: freeFor });
   if (error) return { error: friendly(error, "That didn't work. Please try again.") };
   const result = (data ?? {}) as { status?: string; match_id?: string };
   revalidatePath("/quiet");

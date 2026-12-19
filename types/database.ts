@@ -564,7 +564,7 @@ export type Database = {
       };
       quiet_matches: {
         Row: {
-          area_id: number;
+          area_id: number | null;
           category_id: number;
           conversation_id: string | null;
           created_at: string;
@@ -613,7 +613,8 @@ export type Database = {
       };
       quiet_taps: {
         Row: {
-          area_id: number;
+          area_id: number | null;
+          free_for: string;
           category_id: number;
           created_at: string;
           expires_at: string;
@@ -625,7 +626,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          area_id: number;
+          area_id?: number | null;
+          free_for?: string;
           category_id: number;
           created_at?: string;
           expires_at: string;
@@ -636,7 +638,8 @@ export type Database = {
           withdrawn_at?: string | null;
         };
         Update: {
-          area_id?: number;
+          area_id?: number | null;
+          free_for?: string;
           category_id?: number;
           created_at?: string;
           expires_at?: string;
@@ -870,7 +873,7 @@ export type Database = {
       is_conversation_member: { Args: { c: string }; Returns: boolean };
       join_post: { Args: { p_post_id: string }; Returns: string };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
-      quiet_tap: { Args: { p_area_id: number; p_category_id: number }; Returns: Json };
+      quiet_tap: { Args: { p_category_id: number; p_free_for: string }; Returns: Json };
       respond_quiet_match: { Args: { p_match_id: string; p_yes: boolean }; Returns: Json };
       withdraw_quiet_tap: { Args: { p_tap_id: string }; Returns: undefined };
     };

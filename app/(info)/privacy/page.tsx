@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <li>Your email address (or phone number, if you sign in with one), so you can log in.</li>
         <li>Your first name, area, interests, and, if you add them, your photo, bio and hobbies.</li>
         <li>The plans you post or join, and the messages you send in chats.</li>
-        <li>Your &quot;I&apos;m free&quot; taps, reports you send, and people you block.</li>
+        <li>Your &quot;I&apos;m free&quot; statuses, reports you send, and people you block.</li>
         <li>When you agreed to these rules, and basic notices we send you inside the app.</li>
       </ul>
 

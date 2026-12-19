@@ -28,7 +28,7 @@ export function DeleteAccount() {
     <form action={action} className="space-y-3 rounded-card border border-red-200 bg-red-50 p-4">
       <p className="font-medium">Delete your account?</p>
       <p className="text-sm">
-        This removes your profile, photo, plans, chats and quiet taps for good. It can&apos;t be undone.
+        This removes your profile, photo, plans, chats and free statuses for good. It can&apos;t be undone.
       </p>
       <FormError message={state.error} />
       <ConfirmButton />

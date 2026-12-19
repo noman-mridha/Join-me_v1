@@ -1,67 +1,47 @@
 import { Suspense } from "react";
-import { QuietTile } from "@/components/quiet/QuietTile";
+import { FreeGrid } from "@/components/quiet/FreeGrid";
 import { getMe, getViewer } from "@/lib/me";
-import { dhakaAt } from "@/lib/time";
+import { friendlyTime } from "@/lib/time";
 
-function dhakaToday(): string {
-  // dhakaAt(6) is 6 AM Dhaka today, i.e. 00:00 UTC of the Dhaka date.
-  return dhakaAt(6).toISOString().slice(0, 10);
+/** "Until 9:40 PM today", "Until the end of today", "Until Fri 26 Dec, 8 PM". */
+function endsLabel(freeFor: string, expiresAt: string): string {
+  if (freeFor === "today") return "Until the end of today";
+  return `Until ${friendlyTime(expiresAt)}`;
 }
 
-async function GuestTiles() {
-  const { supabase } = await getViewer();
-  const { data: categories } = await supabase
+async function Tiles() {
+  const viewer = await getViewer();
+  const { data: categories } = await viewer.supabase
     .from("categories")
     .select("id, emoji, quiet_phrase")
     .eq("is_system", true)
     .order("sort_order");
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {(categories ?? []).map((c) => (
-        <QuietTile key={c.id} categoryId={c.id} emoji={c.emoji} phrase={c.quiet_phrase} tap={null} guest />
-      ))}
-    </div>
-  );
-}
+  if (!viewer.userId) return <FreeGrid categories={categories ?? []} taps={{}} guest />;
 
-async function Tiles() {
-  if (!(await getViewer()).userId) return <GuestTiles />;
-  const { supabase, userId, areaId } = await getMe();
-  const [{ data: categories }, { data: area }, { data: taps }] = await Promise.all([
-    supabase.from("categories").select("id, emoji, quiet_phrase, supports_offline").eq("is_system", true).order("sort_order"),
-    supabase.from("areas").select("name").eq("id", areaId).single(),
-    supabase
-      .from("quiet_taps")
-      .select("id, category_id, match_id")
-      .eq("user_id", userId)
-      .eq("for_date", dhakaToday())
-      .is("withdrawn_at", null)
-      .gt("expires_at", new Date().toISOString()),
-  ]);
-  const tapFor = new Map((taps ?? []).map((t) => [t.category_id, { id: t.id, matchId: t.match_id }]));
-
-  return (
-    <>
-      <p className="text-sm text-muted">
-        Near <span className="font-medium text-ink">{area?.name}</span>. You can change your area on your profile.
-      </p>
-      <div className="grid grid-cols-2 gap-3">
-        {(categories ?? []).map((c) => (
-          <QuietTile key={c.id} categoryId={c.id} emoji={c.emoji} phrase={c.quiet_phrase} tap={tapFor.get(c.id) ?? null} />
-        ))}
-      </div>
-    </>
+  const { supabase, userId } = await getMe();
+  const { data: taps } = await supabase
+    .from("quiet_taps")
+    .select("id, category_id, match_id, expires_at, free_for")
+    .eq("user_id", userId)
+    .is("withdrawn_at", null)
+    .gt("expires_at", new Date().toISOString());
+  const tapFor = Object.fromEntries(
+    (taps ?? []).map((t) => [
+      t.category_id,
+      { id: t.id, matchId: t.match_id, endsLabel: endsLabel(t.free_for, t.expires_at) },
+    ]),
   );
+  return <FreeGrid categories={categories ?? []} taps={tapFor} />;
 }
 
 export default function QuietPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">Free tonight? Tap quietly.</h1>
+        <h1 className="text-xl font-semibold">Free? Say so quietly.</h1>
         <p className="mt-1 text-muted">
-          Nobody sees your name. We only count. If 2 or more people nearby tap the same thing, we&apos;ll ask if you want
-          to meet.
+          Nobody sees your name. We only count. When 2 or more people are free for the same thing, we&apos;ll ask if
+          you want to connect. Your status goes away by itself when the time ends.
         </p>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>

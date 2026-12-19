@@ -49,3 +49,11 @@ export const AVATAR_SIZE = 512;
 
 /** Change this date whenever the Terms, Privacy Policy or Community rules change. */
 export const TERMS_VERSION = "2026-12-19";
+
+/** How long an "I'm free" status lasts. */
+export const FREE_FOR = [
+  { value: "hour", label: "1 hour" },
+  { value: "today", label: "Today" },
+  { value: "week", label: "This week" },
+] as const;
+export type FreeFor = (typeof FREE_FOR)[number]["value"];

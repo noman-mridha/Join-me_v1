@@ -68,7 +68,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           <p className="text-sm text-muted">
             {`With ${who}`}
             {chat.starts_at && ` · ${planTime(chat.starts_at, chat.time_kind)}`}
-            {` · ${chat.mode === "online" ? "Online" : chat.area}`}
+            {chat.mode === "online" ? " · Online" : chat.area ? ` · ${chat.area}` : ""}
           </p>
         </div>
         <ChatMenu members={chat.members} conversationId={chat.id} />

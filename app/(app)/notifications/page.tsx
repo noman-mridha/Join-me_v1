@@ -29,7 +29,7 @@ async function NotificationList() {
     .limit(50);
 
   if (!rows || rows.length === 0) {
-    return <EmptyState emoji="🔔" title="Nothing new" text="When someone joins your plan or a quiet tap matches, you'll see it here." />;
+    return <EmptyState emoji="🔔" title="Nothing new" text="When someone joins your plan or others are free for the same thing, you'll see it here." />;
   }
   return (
     <>

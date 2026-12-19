@@ -92,7 +92,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
               {startLabel(category?.name)}
             </Link>
             <Link href="/quiet" className="flex min-h-11 flex-1 items-center justify-center rounded-card border border-line font-medium">
-              Quiet tap
+              I&apos;m free
             </Link>
           </div>
         </div>
