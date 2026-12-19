@@ -1,0 +1,16 @@
+# Weekly suggestions to update the app's packages. Nothing changes until a pull request is merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "10:00"
+      timezone: Asia/Dhaka
+    open-pull-requests-limit: 5
+    groups:
+      # Small, safe updates come together in one pull request.
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
