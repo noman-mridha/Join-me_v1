@@ -4,6 +4,7 @@ import { HeaderProfile } from "@/components/auth/HeaderProfile";
 import { LoginGateProvider } from "@/components/auth/LoginGate";
 import { PHONE_LOGIN } from "@/lib/env";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { InstallPrompt } from "@/components/install/InstallPrompt";
 import { TabBarFallback, TabBarLinks } from "@/components/ui/TabBar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +25,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-4">{children}</main>
+      <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-4">
+        <Suspense fallback={null}>
+          <InstallPrompt />
+        </Suspense>
+        {children}
+      </main>
 
       <nav
         aria-label="Main"
