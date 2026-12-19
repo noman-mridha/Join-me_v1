@@ -114,7 +114,7 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
         <div ref={endRef} />
       </ol>
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] -mx-4 border-t border-line bg-bg/95 px-4 pb-2 pt-2 backdrop-blur">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] lg:bottom-0 -mx-4 lg:mx-0 lg:px-0 border-t border-line bg-bg/95 px-4 pb-2 pt-2 backdrop-blur">
         {canMessage ? (
           <>
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2" aria-label="Quick replies">

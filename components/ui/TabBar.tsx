@@ -49,6 +49,51 @@ function Tabs({ pathname }: { pathname: string | null }) {
   );
 }
 
+/** The same links as a list down the left side, for wide screens. */
+function Side({ pathname }: { pathname: string | null }) {
+  return (
+    <ul className="space-y-1">
+      {TABS.map((tab) => {
+        const active = isActive(pathname, tab.href);
+        if ("primary" in tab) {
+          return (
+            <li key={tab.href} className="py-2">
+              <MemberLink
+                href={tab.href}
+                reason={tab.reason}
+                aria-current={active ? "page" : undefined}
+                className="flex min-h-12 items-center justify-center gap-2 rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
+              >
+                <span aria-hidden className="text-lg leading-none">
+                  {tab.icon}
+                </span>
+                Post a plan
+              </MemberLink>
+            </li>
+          );
+        }
+        return (
+          <li key={tab.href}>
+            <MemberLink
+              href={tab.href}
+              reason={tab.reason}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-3 rounded-card px-3 ${
+                active ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-accent-soft/60"
+              }`}
+            >
+              <span aria-hidden className="text-xl leading-none">
+                {tab.icon}
+              </span>
+              {tab.label}
+            </MemberLink>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Tabs with the current page highlighted. */
 export function TabBarLinks() {
   return <Tabs pathname={usePathname()} />;
@@ -57,4 +102,13 @@ export function TabBarLinks() {
 /** Shown while the current page is still unknown (no tab highlighted). */
 export function TabBarFallback() {
   return <Tabs pathname={null} />;
+}
+
+/** Side menu with the current page highlighted. */
+export function SideNavLinks() {
+  return <Side pathname={usePathname()} />;
+}
+
+export function SideNavFallback() {
+  return <Side pathname={null} />;
 }
