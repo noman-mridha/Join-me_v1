@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginButton } from "@/components/auth/LoginGate";
-import { AreaPicker } from "@/components/feed/AreaPicker";
-import { FilterRow } from "@/components/feed/FilterRow";
+import { Filters } from "@/components/feed/Filters";
 import { HostPrompt } from "@/components/feed/HostPrompt";
 import { HowItWorks, SafetyPromises } from "@/components/feed/HowItWorks";
 import { PostCard } from "@/components/feed/PostCard";
@@ -79,11 +78,13 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   );
 
   const category = categories?.find((x) => x.slug === c);
-  const { data: posts } = await supabase.rpc("get_feed", {
-    p_area_id: areaId,
-    p_category_id: category?.id,
-    p_mode: mode,
-  });
+  const filtered = Boolean(category || mode);
+  const [{ data: posts }, { data: everything }] = await Promise.all([
+    supabase.rpc("get_feed", { p_area_id: areaId, p_category_id: category?.id, p_mode: mode }),
+    // Every plan in this area, so the Filters panel can count matches while you choose.
+    filtered ? supabase.rpc("get_feed", { p_area_id: areaId }) : Promise.resolve({ data: null }),
+  ]);
+  const all = (everything ?? posts ?? []).map((p) => ({ slug: p.category_slug, mode: p.mode }));
 
   // Chat links for plans I've joined
   const joinedIds = (posts ?? []).filter((p) => p.i_joined).map((p) => p.id);
@@ -98,11 +99,18 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
 
   return (
     <div className="space-y-4">
-      <AreaPicker areas={areas ?? []} value={areaId} />
       <SocialProofStrip lines={lines} />
       <AfterMeetup meetups={endedMeetups} />
       {prompt && <HostPrompt postId={prompt.id} activity={promptCat?.name.toLowerCase() ?? "your plan"} />}
-      <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
+      <Filters
+        categories={categories ?? []}
+        areas={areas ?? []}
+        c={category?.slug}
+        m={mode}
+        areaId={areaId}
+        shown={posts?.length ?? 0}
+        all={all}
+      />
       {posts && posts.length > 0 ? (
         posts.map((p) => <PostCard key={p.id} post={p} me={userId} chatId={chatFor.get(p.id)} tz={timeZone} />)
       ) : (
@@ -141,19 +149,27 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
       .limit(12),
   ]);
   const category = categories?.find((x) => x.slug === c);
-  const { data: posts } = await supabase.rpc("get_public_feed", {
-    p_area_id: areaId ?? undefined,
-    p_category_id: category?.id,
-    p_mode: mode,
-  });
+  const filtered = Boolean(category || mode);
+  const [{ data: posts }, { data: everything }] = await Promise.all([
+    supabase.rpc("get_public_feed", { p_area_id: areaId ?? undefined, p_category_id: category?.id, p_mode: mode }),
+    filtered ? supabase.rpc("get_public_feed", { p_area_id: areaId ?? undefined }) : Promise.resolve({ data: null }),
+  ]);
+  const all = (everything ?? posts ?? []).map((p) => ({ slug: p.category_slug, mode: p.mode }));
   const lines = socialLines(events ?? [], categories ?? []);
 
   return (
     <div className="space-y-4">
       <HowItWorks />
-      <AreaPicker areas={areas ?? []} value={areaId} />
       <SocialProofStrip lines={lines} />
-      <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
+      <Filters
+        categories={categories ?? []}
+        areas={areas ?? []}
+        c={category?.slug}
+        m={mode}
+        areaId={areaId}
+        shown={posts?.length ?? 0}
+        all={all}
+      />
       {posts && posts.length > 0 ? (
         posts.map((p) => <PostCard key={p.id} post={p} guest tz={tz} />)
       ) : (
