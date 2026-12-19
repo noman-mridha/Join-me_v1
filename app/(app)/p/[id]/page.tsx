@@ -5,6 +5,7 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { CancelPlan } from "@/components/plan/CancelPlan";
 import { LeavePlan } from "@/components/plan/LeavePlan";
+import { WhoJoined, type Joiner } from "@/components/plan/WhoJoined";
 import { TellSomeone } from "@/components/safety/TellSomeone";
 import { tellSomeoneText } from "@/lib/tell-someone";
 import { ShareButton } from "@/components/plan/ShareButton";
@@ -68,6 +69,35 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   const tz = await viewerTimeZone(me ? zoneOf.get(me) : null);
   const hostTz = post.host_id ? zoneOf.get(post.host_id) : null;
   const showHostTime = !mine && post.time_kind !== "flexible" && hostTz && hostTz !== tz && clock(post.starts_at, hostTz) !== clock(post.starts_at, tz);
+  // The host sees everyone who joined, with their chats.
+  let joiners: Joiner[] = [];
+  if (mine) {
+    const [{ data: joins }, { data: convs }] = await Promise.all([
+      viewer.supabase
+        .from("post_joins")
+        .select("user_id, status, created_at")
+        .eq("post_id", post.id)
+        .order("created_at", { ascending: true }),
+      viewer.supabase.from("conversations").select("id, join_user_id").eq("post_id", post.id),
+    ]);
+    const userIds = (joins ?? []).map((j) => j.user_id).filter((x): x is string => Boolean(x));
+    const { data: people } = userIds.length
+      ? await viewer.supabase.from("profiles").select("id, first_name, avatar_url").in("id", userIds)
+      : { data: [] };
+    const person = new Map((people ?? []).map((x) => [x.id, x]));
+    const chatOf = new Map((convs ?? []).map((x) => [x.join_user_id, x.id]));
+    joiners = userIds
+      .map((id, i) => ({
+        userId: id,
+        firstName: person.get(id)?.first_name ?? null,
+        avatarUrl: person.get(id)?.avatar_url ?? null,
+        left: joins?.[i]?.status === "left",
+        chatId: chatOf.get(id) ?? null,
+      }))
+      // People still in come first; blocked people (no profile to read) are left out.
+      .filter((j) => person.has(j.userId))
+      .sort((x, y) => Number(x.left) - Number(y.left));
+  }
   let chatId: string | undefined;
   if (me && post.i_joined && !mine) {
     const { data } = await viewer.supabase
@@ -188,6 +218,8 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       ) : (
         <JoinButton postId={post.id} />
       )}
+
+      {mine && <WhoJoined joiners={joiners} />}
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
 
