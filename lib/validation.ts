@@ -96,3 +96,15 @@ export const profileSchema = z.object({
         .max(10, "Up to 10 hobbies, please."),
     ),
 });
+
+export const editPostSchema = z.object({
+  postId: z.uuid(),
+  title: z
+    .string()
+    .trim()
+    .min(3, "Give your plan a short title.")
+    .max(LIMITS.title, `Keep the title under ${LIMITS.title} characters.`),
+  areaId: optionalNumber,
+  when: z.enum(["keep", "now", "custom", "flexible"], { error: "Pick when." }),
+  custom: z.string().optional(),
+});

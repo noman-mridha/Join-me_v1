@@ -162,9 +162,14 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         />
       ) : mine ? (
         <div className="space-y-2">
-          <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
-            See chats
-          </Link>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`/p/${post.id}/edit`} className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
+              Edit plan
+            </Link>
+            <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
+              See chats
+            </Link>
+          </div>
           <CancelPlan postId={post.id} joined={post.joined_count} />
         </div>
       ) : post.i_joined && chatId ? (

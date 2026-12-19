@@ -910,6 +910,17 @@ export type Database = {
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
       quiet_tap: { Args: { p_category_id: number; p_free_for: string; p_time_zone?: string }; Returns: Json };
+      update_post: {
+        Args: {
+          p_area_id: number | null;
+          p_ends_at: string;
+          p_post_id: string;
+          p_starts_at: string;
+          p_time_kind: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
       respond_quiet_match: { Args: { p_match_id: string; p_yes: boolean }; Returns: Json };
       withdraw_quiet_tap: { Args: { p_tap_id: string }; Returns: undefined };
     };

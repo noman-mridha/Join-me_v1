@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { AREA_COOKIE, DEFAULT_DURATION_HOURS, FLEXIBLE_OPEN_DAYS } from "@/lib/constants";
 import { getMe } from "@/lib/me";
 import { parseLocal } from "@/lib/time";
-import { firstError, postSchema } from "@/lib/validation";
+import { editPostSchema, firstError, postSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/actions/profile";
 
 /** Database errors raised by our own functions are already plain sentences. */
@@ -102,4 +102,41 @@ export async function cancelPost(_prev: FormState, formData: FormData): Promise<
   if (error) return { error: friendly(error, "We couldn't cancel the plan. Please try again.") };
   revalidatePath("/");
   redirect(`/p/${postId}`);
+}
+
+/** Change your plan's title, time or area. Everyone who joined is told. */
+export async function updatePost(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = editPostSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: firstError(parsed.error) };
+  const p = parsed.data;
+  const { supabase, userId, timeZone } = await getMe();
+  const { data: post } = await supabase
+    .from("posts")
+    .select("host_id, starts_at, ends_at, time_kind")
+    .eq("id", p.postId)
+    .maybeSingle();
+  if (!post || post.host_id !== userId) return { error: "Only the host can change this plan." };
+
+  let start = post.starts_at;
+  let end = post.ends_at;
+  let kind = post.time_kind;
+  if (p.when !== "keep") {
+    const window = planWindow(p.when, p.custom, timeZone);
+    if (typeof window === "string") return { error: window };
+    start = window.start.toISOString();
+    end = window.end.toISOString();
+    kind = p.when === "custom" ? "fixed" : p.when;
+  }
+
+  const { error } = await supabase.rpc("update_post", {
+    p_post_id: p.postId,
+    p_title: p.title,
+    p_area_id: p.areaId ?? null,
+    p_starts_at: start,
+    p_ends_at: end,
+    p_time_kind: kind,
+  });
+  if (error) return { error: friendly(error, "We couldn't save your changes. Please try again.") };
+  revalidatePath("/");
+  redirect(`/p/${p.postId}`);
 }
