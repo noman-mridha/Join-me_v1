@@ -3,6 +3,7 @@
 /**
  * Opens WhatsApp or the phone's text messages with the plan's details ready to send,
  * so a friend or family member knows where you are going. Nothing is sent by Join Me.
+ * Also a one-tap way to the emergency number (it opens the dialer; the call still needs a tap).
  */
 export function TellSomeone({ text, path }: { text: string; path?: string | null }) {
   function message() {
@@ -29,6 +30,13 @@ export function TellSomeone({ text, path }: { text: string; path?: string | null
           Text message
         </button>
       </div>
+      <a
+        href="tel:999"
+        className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-card border border-red-300 bg-red-50 px-3 text-sm font-semibold text-red-800"
+      >
+        <span aria-hidden>📞</span> In danger? Call 999
+      </a>
+      <p className="mt-1 text-center text-xs text-muted">999 is the emergency number in Bangladesh. Elsewhere, call your local one.</p>
     </section>
   );
 }
