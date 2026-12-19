@@ -8,7 +8,8 @@ import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getViewer } from "@/lib/me";
-import { fullDateTime, planTime } from "@/lib/time";
+import { clock, fullDateTime, planTime, zoneName } from "@/lib/time";
+import { viewerTimeZone } from "@/lib/tz";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,7 +25,9 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   const { post } = await loadPost(id);
   if (!post) return { title: "Plan not found · Join Me", robots: { index: false } };
   const where = post.mode === "online" ? "Online" : (post.area_name ?? "In person");
-  const when = post.time_kind === "flexible" ? "Time to agree in chat" : fullDateTime(post.starts_at);
+  const tz = await viewerTimeZone();
+  const when =
+    post.time_kind === "flexible" ? "Time to agree in chat" : `${fullDateTime(post.starts_at, tz)} (${zoneName(tz)} time)`;
   const description = `${post.category_name} · ${where} · ${when}. Tap Join, chat, and meet in a public place.`;
   return {
     title: `${post.title} · Join Me`,
@@ -50,6 +53,16 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
 
   const me = viewer.userId;
   const mine = Boolean(me) && post.host_id === me;
+
+  // Members see the host's own time too when they live in another time zone.
+  const ids = [me, post.host_id].filter((x): x is string => Boolean(x));
+  const { data: zones } = ids.length
+    ? await viewer.supabase.from("profiles").select("id, time_zone").in("id", ids)
+    : { data: [] };
+  const zoneOf = new Map((zones ?? []).map((z) => [z.id, z.time_zone]));
+  const tz = await viewerTimeZone(me ? zoneOf.get(me) : null);
+  const hostTz = post.host_id ? zoneOf.get(post.host_id) : null;
+  const showHostTime = !mine && post.time_kind !== "flexible" && hostTz && hostTz !== tz && clock(post.starts_at, hostTz) !== clock(post.starts_at, tz);
   let chatId: string | undefined;
   if (me && post.i_joined && !mine) {
     const { data } = await viewer.supabase
@@ -91,11 +104,20 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">When</dt>
           <dd>
-            <span className="font-medium">{planTime(post.starts_at, post.time_kind)}</span>
+            <span className="font-medium">{planTime(post.starts_at, post.time_kind, tz)}</span>
             {post.time_kind === "flexible" ? (
-              <span className="block text-sm text-muted">Open until {fullDateTime(post.ends_at)}</span>
+              <span className="block text-sm text-muted">Open until {fullDateTime(post.ends_at, tz)}</span>
             ) : (
-              <span className="block text-sm text-muted">{fullDateTime(post.starts_at)}</span>
+              <span className="block text-sm text-muted">
+                {planTime(post.starts_at, post.time_kind, tz) === fullDateTime(post.starts_at, tz)
+                  ? `Your time (${zoneName(tz)})`
+                  : `${fullDateTime(post.starts_at, tz)}, your time (${zoneName(tz)})`}
+              </span>
+            )}
+            {showHostTime && hostTz && (
+              <span className="block text-sm text-muted">
+                {fullDateTime(post.starts_at, hostTz)} for {post.host_first_name ?? "the host"} ({zoneName(hostTz)})
+              </span>
             )}
           </dd>
         </div>

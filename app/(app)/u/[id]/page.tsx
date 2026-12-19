@@ -7,10 +7,10 @@ import { getMe } from "@/lib/me";
 
 async function Profile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, userId } = await getMe();
+  const { supabase, userId, timeZone } = await getMe();
   if (id === userId) redirect("/me");
   const valid = /^[0-9a-f-]{36}$/i.test(id);
-  const view = valid ? await ProfileView({ supabase, userId: id, showSafety: true }) : null;
+  const view = valid ? await ProfileView({ supabase, userId: id, showSafety: true, tz: timeZone }) : null;
   return (
     view ?? (
       <>

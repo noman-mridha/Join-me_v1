@@ -13,13 +13,15 @@ type Props = {
   initial: ChatMessage[];
   canMessage: boolean;
   isGroup: boolean;
+  /** The viewer's time zone, so server and browser show the same times. */
+  tz: string;
 };
 
 function addUnique(list: ChatMessage[], m: ChatMessage) {
   return list.some((x) => x.id === m.id) ? list : [...list, m].sort((a, b) => a.id - b.id);
 }
 
-export function ChatRoom({ conversationId, me, names, initial, canMessage, isGroup }: Props) {
+export function ChatRoom({ conversationId, me, names, initial, canMessage, isGroup, tz }: Props) {
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState<string>();
@@ -89,7 +91,7 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
               >
                 {m.body}
               </p>
-              <span className="px-2 text-[11px] text-muted">{friendlyTime(m.created_at)}</span>
+              <span className="px-2 text-[11px] text-muted">{friendlyTime(m.created_at, tz)}</span>
             </li>
           );
         })}
