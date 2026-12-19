@@ -6,8 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Sheet } from "@/components/ui/Sheet";
 import { createClient } from "@/lib/supabase/client";
+import { rememberPendingJoin } from "@/lib/pending-join";
 
-type Gate = { signedIn: boolean | null; ask: (reason?: string) => void };
+type Gate = { signedIn: boolean | null; ask: (reason?: string, next?: string) => void };
 const GateContext = createContext<Gate>({ signedIn: null, ask: () => {} });
 
 /** Visitors can look around. Any action opens this "log in to continue" sheet. */
@@ -34,8 +35,8 @@ export function LoginGateProvider({ phoneEnabled, children }: { phoneEnabled: bo
     [router],
   );
 
-  const ask = useCallback((why?: string) => {
-    setNext(window.location.pathname + window.location.search);
+  const ask = useCallback((why?: string, to?: string) => {
+    setNext(to ?? window.location.pathname + window.location.search);
     setReason(why ?? "Log in to continue");
   }, []);
 
@@ -83,11 +84,33 @@ export function MemberLink({
   );
 }
 
-/** A full-width button that asks a visitor to log in, e.g. "Join". */
-export function LoginButton({ label, reason, className }: { label: string; reason: string; className?: string }) {
+/** A full-width button that asks a visitor to log in, e.g. "Join".
+ *  With joinPostId, the Join carries on by itself once they are logged in. */
+export function LoginButton({
+  label,
+  reason,
+  className,
+  joinPostId,
+}: {
+  label: string;
+  reason: string;
+  className?: string;
+  joinPostId?: string;
+}) {
   const { ask } = useLoginGate();
   return (
-    <button type="button" onClick={() => ask(reason)} className={className}>
+    <button
+      type="button"
+      onClick={() => {
+        if (joinPostId) {
+          rememberPendingJoin(joinPostId);
+          ask(reason, `/p/${joinPostId}?join=1`);
+        } else {
+          ask(reason);
+        }
+      }}
+      className={className}
+    >
       {label}
     </button>
   );

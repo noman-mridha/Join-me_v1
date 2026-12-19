@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { TERMS_VERSION } from "@/lib/constants";
 import { isTimeZone } from "@/lib/time";
-import { getMe } from "@/lib/me";
+import { getMe, safeNext } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, onboardingSchema, profileSchema } from "@/lib/validation";
 
@@ -44,7 +44,7 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
     .eq("id", userId);
   if (error) return { error: "We couldn't save your profile. Please try again." };
 
-  redirect("/");
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function updateProfile(_prev: FormState & { saved?: boolean }, formData: FormData): Promise<FormState & { saved?: boolean }> {

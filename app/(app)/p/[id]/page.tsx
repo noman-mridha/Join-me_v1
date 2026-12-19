@@ -158,6 +158,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         <LoginButton
           label="Join"
           reason="Log in to join this plan"
+            joinPostId={post.id}
           className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
         />
       ) : mine ? (

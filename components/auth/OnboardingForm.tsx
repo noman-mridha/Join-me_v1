@@ -16,14 +16,18 @@ const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 t
 export function OnboardingForm({ categories }: Props) {
   const [state, action] = useActionState(completeOnboarding, {} as FormState);
   const tzInput = useRef<HTMLInputElement>(null);
+  const nextInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (tzInput.current) tzInput.current.value = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    // Where to go after this, e.g. back to the plan they tapped Join on.
+    if (nextInput.current) nextInput.current.value = new URLSearchParams(window.location.search).get("next") ?? "/";
   }, []);
 
   return (
     <form action={action} className="mt-6 space-y-6">
       {/* So times show in your own time zone. You can change it later on your profile. */}
       <input ref={tzInput} type="hidden" name="timeZone" defaultValue="" />
+      <input ref={nextInput} type="hidden" name="next" defaultValue="/" />
       <div className="space-y-2">
         <label htmlFor="firstName" className="block text-sm font-medium">
           First name

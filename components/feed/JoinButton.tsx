@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { takePendingJoin } from "@/lib/pending-join";
 import { joinPost, type JoinState } from "@/lib/actions/posts";
 import { SubmitButton } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -26,6 +27,21 @@ export function JoinButton({ postId }: { postId: string }) {
   const [state, action] = useActionState(joinPost, {} as JoinState);
   const form = useRef<HTMLFormElement>(null);
   const [tipsOpen, setTipsOpen] = useState(false);
+
+  function start() {
+    if (tipsSeen()) form.current?.requestSubmit();
+    else setTipsOpen(true);
+  }
+
+  // Back from logging in after tapping Join: carry on with the Join.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.pathname !== `/p/${postId}` || url.searchParams.get("join") !== "1") return;
+    url.searchParams.delete("join");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+    if (!takePendingJoin(postId)) return;
+    window.setTimeout(start, 0);
+  }, [postId]);
 
   function joinAfterTips() {
     try {

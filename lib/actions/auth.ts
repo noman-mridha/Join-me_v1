@@ -78,7 +78,9 @@ export async function verifyCode(_prev: LoginState, formData: FormData): Promise
     .select("onboarded_at")
     .eq("id", data.user.id)
     .maybeSingle();
-  const next = profile?.onboarded_at ? safeNext(formData.get("next")) : "/onboarding";
+  const back = safeNext(formData.get("next"));
+  // New people fill in their profile first, then go back where they were.
+  const next = profile?.onboarded_at ? back : back === "/" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(back)}`;
   // In the pop-up the page moves on by itself, so it can close the sheet first.
   if (formData.get("inline") === "1") return { step: "done", method, target, next };
   redirect(next);
