@@ -3,12 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
 const PUBLIC_PATHS = ["/login"];
-// Visitors may look around these pages; any action asks them to log in.
-const BROWSE_PATHS = ["/", "/quiet"];
+// Pages that need a login. Every other page is open to visitors, and an
+// unknown address shows the 404 page instead of the login page.
+const PRIVATE_PREFIXES = ["/new", "/chats", "/me", "/notifications", "/onboarding", "/u", "/quiet/match"];
+
+function isPrivate(path: string): boolean {
+  return PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+}
 
 /**
  * Runs before every page: refreshes the session cookie, then
- * signed out -> /login, signed in but no profile yet -> /onboarding.
+ * signed out on a private page -> /login, signed in but no profile yet -> /onboarding.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -47,7 +52,7 @@ export async function updateSession(request: NextRequest) {
   };
 
   if (!userId) {
-    if (isPublic || BROWSE_PATHS.includes(path)) return response;
+    if (!isPrivate(path)) return response;
     const login = redirectTo("/login");
     const url = new URL(login.headers.get("location")!);
     url.searchParams.set("next", path);
