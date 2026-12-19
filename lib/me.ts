@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AREA_COOKIE } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
+import { viewerTimeZone } from "@/lib/tz";
 
 /** The signed-in user's client, id and profile. proxy.ts already guards pages; this is the safety net. */
 export async function getMe() {
@@ -11,12 +12,12 @@ export async function getMe() {
   if (!userId) redirect("/login");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, first_name, area_id, avatar_url, is_verified, onboarded_at")
+    .select("id, first_name, area_id, avatar_url, is_verified, onboarded_at, time_zone")
     .eq("id", userId)
     .single();
   if (!profile?.onboarded_at) redirect("/onboarding");
   // The area is optional now: null means "anywhere".
-  return { supabase, userId, profile, areaId: profile.area_id };
+  return { supabase, userId, profile, areaId: profile.area_id, timeZone: await viewerTimeZone(profile.time_zone) };
 }
 
 /** The area the feed sorts by: the saved picker choice ("any" = anywhere), else the user's own area, else none. */

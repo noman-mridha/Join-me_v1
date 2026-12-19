@@ -4,9 +4,9 @@ import { getMe, getViewer } from "@/lib/me";
 import { friendlyTime } from "@/lib/time";
 
 /** "Until 9:40 PM today", "Until the end of today", "Until Fri 26 Dec, 8 PM". */
-function endsLabel(freeFor: string, expiresAt: string): string {
+function endsLabel(freeFor: string, expiresAt: string, tz: string): string {
   if (freeFor === "today") return "Until the end of today";
-  return `Until ${friendlyTime(expiresAt)}`;
+  return `Until ${friendlyTime(expiresAt, tz)}`;
 }
 
 async function Tiles() {
@@ -18,7 +18,7 @@ async function Tiles() {
     .order("sort_order");
   if (!viewer.userId) return <FreeGrid categories={categories ?? []} taps={{}} guest />;
 
-  const { supabase, userId } = await getMe();
+  const { supabase, userId, timeZone } = await getMe();
   const { data: taps } = await supabase
     .from("quiet_taps")
     .select("id, category_id, match_id, expires_at, free_for")
@@ -28,7 +28,7 @@ async function Tiles() {
   const tapFor = Object.fromEntries(
     (taps ?? []).map((t) => [
       t.category_id,
-      { id: t.id, matchId: t.match_id, endsLabel: endsLabel(t.free_for, t.expires_at) },
+      { id: t.id, matchId: t.match_id, endsLabel: endsLabel(t.free_for, t.expires_at, timeZone) },
     ]),
   );
   return <FreeGrid categories={categories ?? []} taps={tapFor} />;

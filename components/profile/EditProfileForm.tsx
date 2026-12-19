@@ -7,7 +7,9 @@ import { SubmitButton } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
 
 type Props = {
-  profile: { first_name: string | null; area_id: number | null; bio: string | null; hobbies: string[] };
+  profile: { first_name: string | null; area_id: number | null; bio: string | null; hobbies: string[]; time_zone: string | null };
+  /** Every time zone name, for the picker. */
+  timeZones: string[];
   interests: number[];
   areas: { id: number; name: string }[];
   categories: { id: number; name: string; emoji: string | null }[];
@@ -15,7 +17,7 @@ type Props = {
 
 const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 text-base outline-none focus:border-accent";
 
-export function EditProfileForm({ profile, interests, areas, categories }: Props) {
+export function EditProfileForm({ profile, interests, areas, categories, timeZones }: Props) {
   const [state, action] = useActionState(updateProfile, {} as FormState & { saved?: boolean });
   return (
     <form action={action} className="space-y-4">
@@ -29,6 +31,15 @@ export function EditProfileForm({ profile, interests, areas, categories }: Props
           <option value="">No area</option>
           {areas.map((a) => (
             <option key={a.id} value={a.id}>{a.name}</option>
+          ))}
+        </select>
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="timeZone" className="text-sm font-medium">Time zone</label>
+        <select id="timeZone" name="timeZone" defaultValue={profile.time_zone ?? ""} className={field}>
+          <option value="">Automatic (from your phone)</option>
+          {timeZones.map((tz) => (
+            <option key={tz} value={tz}>{tz.replaceAll("_", " ")}</option>
           ))}
         </select>
       </div>

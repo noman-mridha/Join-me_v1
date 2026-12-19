@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { completeOnboarding, type FormState } from "@/lib/actions/profile";
 import { SubmitButton } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
@@ -15,9 +15,15 @@ const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 t
 
 export function OnboardingForm({ categories }: Props) {
   const [state, action] = useActionState(completeOnboarding, {} as FormState);
+  const tzInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (tzInput.current) tzInput.current.value = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  }, []);
 
   return (
     <form action={action} className="mt-6 space-y-6">
+      {/* So times show in your own time zone. You can change it later on your profile. */}
+      <input ref={tzInput} type="hidden" name="timeZone" defaultValue="" />
       <div className="space-y-2">
         <label htmlFor="firstName" className="block text-sm font-medium">
           First name

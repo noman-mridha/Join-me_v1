@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
+import { TimeZoneCookie } from "@/components/time/TimeZoneCookie";
 import "./globals.css";
 
 // Bangla-capable font so Bangla names render correctly.
@@ -28,7 +29,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${hind.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        <TimeZoneCookie />
+        {children}
+      </body>
     </html>
   );
 }

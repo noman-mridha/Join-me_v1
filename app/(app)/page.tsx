@@ -8,6 +8,7 @@ import { PostCard } from "@/components/feed/PostCard";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
 import { getFeedAreaId, getMe, getViewer } from "@/lib/me";
+import { viewerTimeZone } from "@/lib/tz";
 import { socialLines } from "@/lib/social";
 import { isoDaysAgo } from "@/lib/time";
 
@@ -29,7 +30,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const mode = m === "online" || m === "offline" ? m : undefined;
   const viewer = await getViewer();
   if (!viewer.userId) return <GuestFeed c={c} mode={mode} />;
-  const { supabase, userId, areaId: myArea } = await getMe();
+  const { supabase, userId, areaId: myArea, timeZone } = await getMe();
   const areaId = await getFeedAreaId(myArea);
   const weekAgo = isoDaysAgo(7);
 
@@ -80,7 +81,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
       {prompt && <HostPrompt postId={prompt.id} activity={promptCat?.name.toLowerCase() ?? "your plan"} />}
       <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
       {posts && posts.length > 0 ? (
-        posts.map((p) => <PostCard key={p.id} post={p} me={userId} chatId={chatFor.get(p.id)} />)
+        posts.map((p) => <PostCard key={p.id} post={p} me={userId} chatId={chatFor.get(p.id)} tz={timeZone} />)
       ) : (
         <div className="rounded-card border border-line bg-surface p-6 text-center">
           <p className="font-medium">{emptyText(category?.name)}</p>
@@ -105,6 +106,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
 async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" }) {
   const { supabase } = await getViewer();
   const areaId = await getFeedAreaId(null);
+  const tz = await viewerTimeZone();
   const [{ data: areas }, { data: categories }, { data: events }] = await Promise.all([
     supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
     supabase.from("categories").select("id, slug, name, emoji, quiet_phrase").eq("is_system", true).order("sort_order"),
@@ -136,7 +138,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
       <SocialProofStrip lines={lines} />
       <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
       {posts && posts.length > 0 ? (
-        posts.map((p) => <PostCard key={p.id} post={p} guest />)
+        posts.map((p) => <PostCard key={p.id} post={p} guest tz={tz} />)
       ) : (
         <div className="rounded-card border border-line bg-surface p-6 text-center">
           <p className="font-medium">{emptyText(category?.name)}</p>

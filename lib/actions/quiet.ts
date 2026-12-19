@@ -13,8 +13,12 @@ export async function quietTap(_prev: QuietState, formData: FormData): Promise<Q
   if (!Number.isInteger(categoryId) || categoryId <= 0) return { error: "Pick something to do." };
   const freeFor = String(formData.get("freeFor") ?? "");
   if (!FREE_FOR.some((f) => f.value === freeFor)) return { error: "Pick how long you are free." };
-  const { supabase } = await getMe();
-  const { data, error } = await supabase.rpc("quiet_tap", { p_category_id: categoryId, p_free_for: freeFor });
+  const { supabase, timeZone } = await getMe();
+  const { data, error } = await supabase.rpc("quiet_tap", {
+    p_category_id: categoryId,
+    p_free_for: freeFor,
+    p_time_zone: timeZone,
+  });
   if (error) return { error: friendly(error, "That didn't work. Please try again.") };
   const result = (data ?? {}) as { status?: string; match_id?: string };
   revalidatePath("/quiet");

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { TERMS_VERSION } from "@/lib/constants";
+import { isTimeZone } from "@/lib/time";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, onboardingSchema, profileSchema } from "@/lib/validation";
@@ -36,6 +37,7 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
     .update({
       first_name: firstName,
       onboarded_at: new Date().toISOString(),
+      time_zone: isTimeZone(formData.get("timeZone")) ? String(formData.get("timeZone")) : null,
       terms_accepted_at: new Date().toISOString(),
       terms_version: TERMS_VERSION,
     })
@@ -55,11 +57,13 @@ export async function updateProfile(_prev: FormState & { saved?: boolean }, form
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { firstName, areaId, bio, interests, hobbies } = parsed.data;
+  const tz = formData.get("timeZone");
+  if (tz && !isTimeZone(tz)) return { error: "Pick a time zone from the list." };
   const { supabase, userId } = await getMe();
 
   const { error } = await supabase
     .from("profiles")
-    .update({ first_name: firstName, area_id: areaId ?? null, bio: bio || null, hobbies })
+    .update({ first_name: firstName, area_id: areaId ?? null, bio: bio || null, hobbies, time_zone: tz ? String(tz) : null })
     .eq("id", userId);
   if (error) return { error: "We couldn't save your profile. Please try again." };
 

@@ -26,7 +26,9 @@ export function PostCard({
   me,
   chatId,
   guest = false,
+  tz,
 }: {
+  tz: string;
   post: FeedPost;
   me?: string;
   chatId?: string;
@@ -60,7 +62,7 @@ export function PostCard({
             {post.mode === "online" ? "Online" : (post.area_name ?? "In person")}
           </p>
           <p className="mt-0.5 text-sm">
-            <span className="font-medium">{planTime(post.starts_at, post.time_kind)}</span>
+            <span className="font-medium">{planTime(post.starts_at, post.time_kind, tz)}</span>
             <span className="text-muted"> · {post.joined_count} joined</span>
           </p>
         </div>

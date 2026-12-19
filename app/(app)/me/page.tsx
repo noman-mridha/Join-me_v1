@@ -11,11 +11,11 @@ import { PHONE_LOGIN } from "@/lib/env";
 import { getMe } from "@/lib/me";
 
 async function Me() {
-  const { supabase, userId } = await getMe();
+  const { supabase, userId, timeZone } = await getMe();
   const [view, { data: profile }, { data: interests }, { data: areas }, { data: categories }, { data: blocks }] =
     await Promise.all([
-      ProfileView({ supabase, userId }),
-      supabase.from("profiles").select("first_name, area_id, bio, hobbies").eq("id", userId).single(),
+      ProfileView({ supabase, userId, tz: timeZone }),
+      supabase.from("profiles").select("first_name, area_id, bio, hobbies, time_zone").eq("id", userId).single(),
       supabase.from("profile_interests").select("category_id").eq("profile_id", userId),
       supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
       supabase.from("categories").select("id, name, emoji").eq("is_system", true).order("sort_order"),
@@ -39,6 +39,7 @@ async function Me() {
               interests={(interests ?? []).map((i) => i.category_id)}
               areas={areas ?? []}
               categories={categories ?? []}
+              timeZones={Intl.supportedValuesOf("timeZone")}
             />
           </div>
         </details>

@@ -28,7 +28,7 @@ type ChatInfo = {
 
 async function Chat({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, userId } = await getMe();
+  const { supabase, userId, timeZone } = await getMe();
   const { data } = await supabase.rpc("get_chat", { p_id: id });
   const chat = data as ChatInfo | null;
   if (!chat || chat.blocked) {
@@ -67,7 +67,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           </h1>
           <p className="text-sm text-muted">
             {`With ${who}`}
-            {chat.starts_at && ` · ${planTime(chat.starts_at, chat.time_kind)}`}
+            {chat.starts_at && ` · ${planTime(chat.starts_at, chat.time_kind, timeZone)}`}
             {chat.mode === "online" ? " · Online" : chat.area ? ` · ${chat.area}` : chat.kind === "join" ? " · In person" : ""}
           </p>
         </div>
@@ -100,6 +100,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
         initial={messages}
         canMessage={chat.can_message}
         isGroup={chat.kind === "quiet_match"}
+        tz={timeZone}
       />
     </div>
   );
