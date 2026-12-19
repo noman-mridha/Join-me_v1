@@ -4,6 +4,7 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { AreaPicker } from "@/components/feed/AreaPicker";
 import { FilterRow } from "@/components/feed/FilterRow";
 import { HostPrompt } from "@/components/feed/HostPrompt";
+import { HowItWorks, SafetyPromises } from "@/components/feed/HowItWorks";
 import { PostCard } from "@/components/feed/PostCard";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
@@ -149,13 +150,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
 
   return (
     <div className="space-y-4">
-      <div className="rounded-card border border-accent/40 bg-accent-soft p-4">
-        <p className="font-semibold">Welcome to Join Me 👋</p>
-        <p className="mt-1 text-sm">
-          Look around freely. To join a plan, post one or chat, log in with a quick code. Others only see your first
-          name and what you add to your profile.
-        </p>
-      </div>
+      <HowItWorks />
       <AreaPicker areas={areas ?? []} value={areaId} />
       <SocialProofStrip lines={lines} />
       <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
@@ -171,6 +166,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
           />
         </div>
       )}
+      <SafetyPromises />
       <LegalLinks className="pt-4" />
     </div>
   );
