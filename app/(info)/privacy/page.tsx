@@ -57,7 +57,8 @@ export default function PrivacyPage() {
       <ul>
         <li>You can change your profile at any time on the Me page.</li>
         <li>You can delete your account on the Me page. This removes your information.</li>
-        <li>To ask for a copy of your information or ask any other question, <Contact />.</li>
+        <li>You can download a copy of your information on the Me page (Download my data).</li>
+        <li>For any other question, <Contact />.</li>
       </ul>
 
       <h2>Age</h2>

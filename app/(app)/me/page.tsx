@@ -83,6 +83,18 @@ async function Me() {
       </section>
 
       <section>
+        <h2 className="mb-2 font-semibold">Your data</h2>
+        <p className="mb-2 text-sm text-muted">Save a copy of your profile, plans and the messages you sent, as one file.</p>
+        <a
+          href="/me/data"
+          download
+          className="flex min-h-11 items-center justify-center rounded-card border border-line bg-surface font-medium"
+        >
+          Download my data
+        </a>
+      </section>
+
+      <section>
         <h2 className="mb-2 font-semibold">Something wrong? Tell us</h2>
         <FeedbackForm />
       </section>
