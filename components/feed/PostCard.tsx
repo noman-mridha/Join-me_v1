@@ -39,7 +39,11 @@ export function PostCard({
           {post.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold leading-snug">{post.title}</h2>
+          <h2 className="text-lg font-semibold leading-snug">
+            <Link href={`/p/${post.id}`} className="underline-offset-2 hover:underline">
+              {post.title}
+            </Link>
+          </h2>
           <p className="mt-1 text-sm text-muted">
             {guest ? (
               post.category_name

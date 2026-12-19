@@ -818,6 +818,28 @@ export type Database = {
           unread: boolean;
         }[];
       };
+      get_post: {
+        Args: { p_id: string };
+        Returns: {
+          area_name: string | null;
+          category_name: string;
+          category_slug: string;
+          emoji: string | null;
+          ends_at: string;
+          host_avatar_url: string | null;
+          host_first_name: string | null;
+          host_id: string | null;
+          host_is_verified: boolean | null;
+          i_joined: boolean | null;
+          id: string;
+          is_over: boolean;
+          joined_count: number;
+          max_people: number | null;
+          mode: Database["public"]["Enums"]["post_mode"];
+          starts_at: string;
+          title: string;
+        }[];
+      };
       get_public_feed: {
         Args: {
           p_area_id?: number;

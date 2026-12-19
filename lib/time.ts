@@ -68,3 +68,10 @@ export function dhakaLocalNow(now = new Date()): string {
 export function isoDaysAgo(days: number): string {
   return new Date(Date.now() - days * DAY_MS).toISOString();
 }
+
+/** "Sat 19 Dec, 7 PM" (Dhaka time), for a plan's own page. */
+export function fullDateTime(value: string | Date): string {
+  const d = new Date(value);
+  const t = dhaka(d);
+  return `${WEEKDAYS[t.getUTCDay()]} ${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}, ${clock(d)}`;
+}

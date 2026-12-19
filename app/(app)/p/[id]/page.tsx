@@ -1,0 +1,161 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { LoginButton } from "@/components/auth/LoginGate";
+import { JoinButton } from "@/components/feed/JoinButton";
+import { ShareButton } from "@/components/plan/ShareButton";
+import { SafetyMenu } from "@/components/safety/SafetyMenu";
+import { Avatar } from "@/components/ui/Avatar";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { getViewer } from "@/lib/me";
+import { friendlyTime, fullDateTime } from "@/lib/time";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function loadPost(id: string) {
+  if (!UUID.test(id)) return { viewer: null, post: null };
+  const viewer = await getViewer();
+  const { data } = await viewer.supabase.rpc("get_post", { p_id: id });
+  return { viewer, post: data?.[0] ?? null };
+}
+
+export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const { post } = await loadPost(id);
+  if (!post) return { title: "Plan not found · Join Me", robots: { index: false } };
+  const where = post.mode === "online" ? "Online" : post.area_name;
+  const description = `${post.category_name} · ${where} · ${fullDateTime(post.starts_at)}. Tap Join, chat, and meet in a public place.`;
+  return {
+    title: `${post.title} · Join Me`,
+    description,
+    openGraph: { title: post.title, description, type: "website" },
+    robots: post.is_over ? { index: false } : undefined,
+  };
+}
+
+async function Plan({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { viewer, post } = await loadPost(id);
+  if (!post || !viewer) {
+    return (
+      <>
+        <EmptyState emoji="🧭" title="This plan isn't available" text="It may have been removed." />
+        <Link href="/" className="mt-4 block text-center text-muted underline">
+          See other plans
+        </Link>
+      </>
+    );
+  }
+
+  const me = viewer.userId;
+  const mine = Boolean(me) && post.host_id === me;
+  let chatId: string | undefined;
+  if (me && post.i_joined && !mine) {
+    const { data } = await viewer.supabase
+      .from("conversations")
+      .select("id")
+      .eq("post_id", post.id)
+      .eq("join_user_id", me)
+      .maybeSingle();
+    chatId = data?.id;
+  }
+  // max_people counts the host too.
+  const left = post.max_people ? Math.max(post.max_people - 1 - post.joined_count, 0) : null;
+  const spots =
+    left === null
+      ? `${post.joined_count} joined`
+      : `${post.joined_count} joined · ${left === 0 ? "no spots left" : `${left} ${left === 1 ? "spot" : "spots"} left`}`;
+  const full = left === 0;
+
+  return (
+    <article className="space-y-5">
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="text-5xl leading-none">
+          {post.emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-muted">{post.category_name}</p>
+          <h1 className="text-2xl font-semibold leading-snug">{post.title}</h1>
+        </div>
+        {me && !mine && post.host_id && (
+          <SafetyMenu
+            member={{ id: post.host_id, first_name: post.host_first_name }}
+            postId={post.id}
+            label="Plan options"
+          />
+        )}
+      </div>
+
+      <dl className="divide-y divide-line rounded-card border border-line bg-surface">
+        <div className="flex gap-3 px-4 py-3">
+          <dt className="w-16 shrink-0 text-muted">When</dt>
+          <dd>
+            <span className="font-medium">{friendlyTime(post.starts_at)}</span>
+            <span className="block text-sm text-muted">{fullDateTime(post.starts_at)}</span>
+          </dd>
+        </div>
+        <div className="flex gap-3 px-4 py-3">
+          <dt className="w-16 shrink-0 text-muted">Where</dt>
+          <dd>{post.mode === "online" ? "Online" : post.area_name}</dd>
+        </div>
+        <div className="flex gap-3 px-4 py-3">
+          <dt className="w-16 shrink-0 text-muted">People</dt>
+          <dd>{spots}</dd>
+        </div>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <dt className="w-16 shrink-0 text-muted">Host</dt>
+          <dd>
+            {mine ? (
+              "You"
+            ) : me && post.host_id ? (
+              <Link href={`/u/${post.host_id}`} className="flex items-center gap-2 underline-offset-2 hover:underline">
+                <Avatar url={post.host_avatar_url} name={post.host_first_name} size={32} />
+                {post.host_first_name}
+                {post.host_is_verified && <span className="text-sm text-accent">✓ Verified</span>}
+              </Link>
+            ) : (
+              <span className="text-muted">Log in to see who is hosting</span>
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      {post.is_over ? (
+        <p className="rounded-card bg-bg p-4 text-center text-muted">This plan has ended.</p>
+      ) : !me ? (
+        <LoginButton
+          label="Join"
+          reason="Log in to join this plan"
+          className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
+        />
+      ) : mine ? (
+        <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
+          See chats
+        </Link>
+      ) : post.i_joined && chatId ? (
+        <Link
+          href={`/chats/${chatId}`}
+          className="flex min-h-12 items-center justify-center rounded-card border border-accent font-semibold text-accent"
+        >
+          Open chat
+        </Link>
+      ) : full ? (
+        <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is full.</p>
+      ) : (
+        <JoinButton postId={post.id} />
+      )}
+
+      {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
+
+      <p className="text-center text-sm text-muted">Always meet in a public place, and tell someone where you are going.</p>
+    </article>
+  );
+}
+
+export default function PlanPage({ params }: PageProps<"/p/[id]">) {
+  return (
+    <Suspense fallback={<p className="mt-8 text-center text-muted">Loading plan…</p>}>
+      <Plan params={params} />
+    </Suspense>
+  );
+}
