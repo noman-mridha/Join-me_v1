@@ -7,6 +7,7 @@ import { HostPrompt } from "@/components/feed/HostPrompt";
 import { PostCard } from "@/components/feed/PostCard";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
+import { AfterMeetup, type EndedMeetup } from "@/components/safety/AfterMeetup";
 import { getFeedAreaId, getMe, getViewer } from "@/lib/me";
 import { viewerTimeZone } from "@/lib/tz";
 import { socialLines } from "@/lib/social";
@@ -34,7 +35,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const areaId = await getFeedAreaId(myArea);
   const weekAgo = isoDaysAgo(7);
 
-  const [{ data: areas }, { data: categories }, { data: events }, { data: prompt }] = await Promise.all([
+  const [{ data: areas }, { data: categories }, { data: events }, { data: prompt }, { data: myJoins }] = await Promise.all([
     supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
     supabase.from("categories").select("id, slug, name, emoji, quiet_phrase").eq("is_system", true).order("sort_order"),
     supabase
@@ -54,7 +55,27 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
       .order("starts_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase.from("post_joins").select("post_id").eq("user_id", userId).neq("status", "left"),
   ]);
+
+  // In-person plans I joined that ended in the last 2 days
+  const joinedPostIds = (myJoins ?? []).map((j) => j.post_id).filter((id): id is string => !!id);
+  const { data: ended } = joinedPostIds.length
+    ? await supabase
+        .from("posts")
+        .select("id, title, meetup_happened, host:profiles!posts_host_id_fkey(id, first_name)")
+        .in("id", joinedPostIds)
+        .eq("mode", "offline")
+        .eq("status", "active")
+        .neq("time_kind", "flexible")
+        .lte("ends_at", isoDaysAgo(0))
+        .gte("ends_at", isoDaysAgo(2))
+        .order("ends_at", { ascending: false })
+        .limit(5)
+    : { data: [] };
+  const endedMeetups: EndedMeetup[] = (ended ?? []).flatMap((p) =>
+    p.host && p.meetup_happened !== false ? [{ postId: p.id, title: p.title, host: p.host }] : [],
+  );
 
   const category = categories?.find((x) => x.slug === c);
   const { data: posts } = await supabase.rpc("get_feed", {
@@ -78,6 +99,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
     <div className="space-y-4">
       <AreaPicker areas={areas ?? []} value={areaId} />
       <SocialProofStrip lines={lines} />
+      <AfterMeetup meetups={endedMeetups} />
       {prompt && <HostPrompt postId={prompt.id} activity={promptCat?.name.toLowerCase() ?? "your plan"} />}
       <FilterRow categories={categories ?? []} c={category?.slug} m={mode} />
       {posts && posts.length > 0 ? (
