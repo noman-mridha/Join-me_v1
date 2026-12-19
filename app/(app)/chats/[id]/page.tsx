@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ChatMenu } from "@/components/chat/ChatMenu";
 import { ChatRoom } from "@/components/chat/ChatRoom";
 import { SafetyBanner } from "@/components/chat/SafetyBanner";
+import { LeavePlan } from "@/components/plan/LeavePlan";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { confirmPlan } from "@/lib/actions/chat";
 import { getMe } from "@/lib/me";
@@ -17,6 +18,8 @@ type ChatInfo = {
   starts_at: string | null;
   time_kind?: string | null;
   game?: string | null;
+  post_status?: "active" | "cancelled" | null;
+  post_over?: boolean | null;
   area: string | null;
   post_id: string | null;
   host_id: string | null;
@@ -77,7 +80,24 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
 
       {chat.mode === "offline" && <SafetyBanner conversationId={chat.id} />}
 
-      {chat.kind === "join" && isHost && joiner && chat.post_id && (
+      {chat.kind === "join" && chat.post_status === "cancelled" && (
+        <p className="rounded-card bg-bg p-3 text-sm">{isHost ? "You cancelled this plan." : "The host cancelled this plan."}</p>
+      )}
+      {chat.kind === "join" && chat.join_status === "left" && (
+        <p className="rounded-card bg-bg p-3 text-sm">
+          {isHost ? `${joiner?.first_name ?? "They"} left this plan.` : "You left this plan."}
+          {!isHost && chat.post_id && chat.post_status === "active" && !chat.post_over && (
+            <>
+              {" "}
+              <Link href={`/p/${chat.post_id}`} className="underline">
+                Join again
+              </Link>
+            </>
+          )}
+        </p>
+      )}
+
+      {chat.kind === "join" && isHost && joiner && chat.post_id && chat.post_status !== "cancelled" && (
         chat.join_status === "joined" ? (
           <form action={confirmPlan} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
             <input type="hidden" name="postId" value={chat.post_id} />
@@ -93,6 +113,11 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       {chat.kind === "join" && !isHost && chat.join_status === "confirmed" && (
         <p className="rounded-card bg-accent-soft p-3 text-sm">The host confirmed the plan. ✓</p>
       )}
+
+      {chat.kind === "join" && !isHost && chat.post_id && chat.post_status === "active" && !chat.post_over &&
+        (chat.join_status === "joined" || chat.join_status === "confirmed") && (
+          <LeavePlan postId={chat.post_id} back={`/chats/${chat.id}`} />
+        )}
 
       <ChatRoom
         conversationId={chat.id}

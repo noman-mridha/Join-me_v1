@@ -768,6 +768,7 @@ export type Database = {
     };
     Functions: {
       can_message: { Args: { c: string }; Returns: boolean };
+      cancel_post: { Args: { p_note?: string; p_post_id: string }; Returns: undefined };
       confirm_join: { Args: { p_post_id: string; p_user_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       get_chat: { Args: { p_id: string }; Returns: Json };
@@ -881,6 +882,7 @@ export type Database = {
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
       is_conversation_member: { Args: { c: string }; Returns: boolean };
       join_post: { Args: { p_post_id: string }; Returns: string };
+      leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
       quiet_tap: { Args: { p_category_id: number; p_free_for: string; p_time_zone?: string }; Returns: Json };
       respond_quiet_match: { Args: { p_match_id: string; p_yes: boolean }; Returns: Json };

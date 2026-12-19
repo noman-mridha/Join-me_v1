@@ -12,6 +12,8 @@ const ICONS: Record<string, string> = {
   quiet_match: "🤫",
   match_confirmed: "🎉",
   match_cancelled: "🌙",
+  join_left: "🚪",
+  plan_cancelled: "🗓️",
 };
 
 /** Only links inside the app, never anywhere else. */

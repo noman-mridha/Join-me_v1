@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
+import { CancelPlan } from "@/components/plan/CancelPlan";
+import { LeavePlan } from "@/components/plan/LeavePlan";
 import { ShareButton } from "@/components/plan/ShareButton";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { LISTENER_NOTE, LISTENER_SLUG } from "@/lib/constants";
@@ -149,7 +151,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       </dl>
 
       {post.is_over ? (
-        <p className="rounded-card bg-bg p-4 text-center text-muted">This plan has ended.</p>
+        <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is no longer open.</p>
       ) : !me ? (
         <LoginButton
           label="Join"
@@ -157,16 +159,22 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
         />
       ) : mine ? (
-        <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
-          See chats
-        </Link>
+        <div className="space-y-2">
+          <Link href="/chats" className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
+            See chats
+          </Link>
+          <CancelPlan postId={post.id} joined={post.joined_count} />
+        </div>
       ) : post.i_joined && chatId ? (
-        <Link
-          href={`/chats/${chatId}`}
-          className="flex min-h-12 items-center justify-center rounded-card border border-accent font-semibold text-accent"
-        >
-          Open chat
-        </Link>
+        <div className="space-y-1">
+          <Link
+            href={`/chats/${chatId}`}
+            className="flex min-h-12 items-center justify-center rounded-card border border-accent font-semibold text-accent"
+          >
+            Open chat
+          </Link>
+          <LeavePlan postId={post.id} back={`/p/${post.id}`} />
+        </div>
       ) : full ? (
         <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is full.</p>
       ) : (

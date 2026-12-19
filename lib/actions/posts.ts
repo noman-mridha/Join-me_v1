@@ -81,3 +81,25 @@ export async function setFeedArea(formData: FormData) {
   jar.set(AREA_COOKIE, value, { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
   revalidatePath("/");
 }
+
+/** Leave a plan you joined. The host is told. */
+export async function leavePost(formData: FormData) {
+  const postId = String(formData.get("postId") ?? "");
+  const back = String(formData.get("back") ?? "");
+  const { supabase } = await getMe();
+  await supabase.rpc("leave_post", { p_post_id: postId });
+  revalidatePath("/");
+  redirect(/^\/(p|chats)\/[0-9a-f-]{36}$/i.test(back) ? back : `/p/${postId}`);
+}
+
+/** Cancel your own plan. Everyone who joined is told, with your note if you add one. */
+export async function cancelPost(_prev: FormState, formData: FormData): Promise<FormState> {
+  const postId = String(formData.get("postId") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+  if (note.length > 200) return { error: "Keep the note under 200 characters." };
+  const { supabase } = await getMe();
+  const { error } = await supabase.rpc("cancel_post", { p_post_id: postId, p_note: note || undefined });
+  if (error) return { error: friendly(error, "We couldn't cancel the plan. Please try again.") };
+  revalidatePath("/");
+  redirect(`/p/${postId}`);
+}
