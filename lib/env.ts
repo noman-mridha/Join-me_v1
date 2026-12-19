@@ -12,3 +12,6 @@ export const SUPABASE_KEY = required(
 
 /** Phone sign-in needs an SMS provider in Supabase. Set NEXT_PUBLIC_PHONE_LOGIN=on once it is set up. */
 export const PHONE_LOGIN = process.env.NEXT_PUBLIC_PHONE_LOGIN === "on";
+
+/** Shown on the Privacy and Terms pages. Leave empty until there is an inbox for it. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";

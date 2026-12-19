@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { completeOnboarding, type FormState } from "@/lib/actions/profile";
 import { SubmitButton } from "@/components/ui/Button";
@@ -69,8 +70,22 @@ export function OnboardingForm({ areas, categories }: Props) {
           <span>I am 18 or older.</span>
         </label>
         <label className="flex min-h-11 items-start gap-3">
-          <input type="checkbox" name="pledge" required className="mt-1 size-5 accent-accent" />
-          <span>I&apos;ll meet in public places and treat people kindly.</span>
+          <input type="checkbox" name="agree" required className="mt-1 size-5 accent-accent" />
+          <span>
+            I agree to the{" "}
+            <Link href="/terms" target="_blank" className="text-accent underline">
+              Terms
+            </Link>
+            ,{" "}
+            <Link href="/privacy" target="_blank" className="text-accent underline">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/rules" target="_blank" className="text-accent underline">
+              Community rules
+            </Link>
+            . I&apos;ll meet in public places and treat people kindly.
+          </span>
         </label>
       </div>
 

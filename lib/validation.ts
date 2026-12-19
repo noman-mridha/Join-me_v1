@@ -29,7 +29,7 @@ export const onboardingSchema = z.object({
   areaId: z.coerce.number().int().positive("Please pick your area."),
   interests: z.array(z.coerce.number().int().positive()).min(1, "Pick at least one interest."),
   adult: z.literal("on", { error: "You need to be 18 or older to use Join Me." }),
-  pledge: z.literal("on", { error: "Please tick the safety promise." }),
+  agree: z.literal("on", { error: "Please agree to the Terms, Privacy Policy and Community rules." }),
 });
 
 /** First error message from a failed zod parse, as a plain sentence. */

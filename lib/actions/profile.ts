@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { TERMS_VERSION } from "@/lib/constants";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, onboardingSchema, profileSchema } from "@/lib/validation";
@@ -14,7 +15,7 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
     areaId: formData.get("areaId"),
     interests: formData.getAll("interests"),
     adult: formData.get("adult"),
-    pledge: formData.get("pledge"),
+    agree: formData.get("agree"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { firstName, areaId, interests } = parsed.data;
@@ -33,7 +34,13 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
 
   const { error } = await supabase
     .from("profiles")
-    .update({ first_name: firstName, area_id: areaId, onboarded_at: new Date().toISOString() })
+    .update({
+      first_name: firstName,
+      area_id: areaId,
+      onboarded_at: new Date().toISOString(),
+      terms_accepted_at: new Date().toISOString(),
+      terms_version: TERMS_VERSION,
+    })
     .eq("id", userId);
   if (error) return { error: "We couldn't save your profile. Please try again." };
 

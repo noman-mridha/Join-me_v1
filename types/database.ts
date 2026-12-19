@@ -470,6 +470,8 @@ export type Database = {
           is_banned: boolean;
           is_verified: boolean;
           onboarded_at: string | null;
+          terms_accepted_at: string | null;
+          terms_version: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -483,6 +485,8 @@ export type Database = {
           is_banned?: boolean;
           is_verified?: boolean;
           onboarded_at?: string | null;
+          terms_accepted_at?: string | null;
+          terms_version?: string | null;
         };
         Update: {
           area_id?: number | null;
@@ -495,6 +499,8 @@ export type Database = {
           is_banned?: boolean;
           is_verified?: boolean;
           onboarded_at?: string | null;
+          terms_accepted_at?: string | null;
+          terms_version?: string | null;
         };
         Relationships: [
           {

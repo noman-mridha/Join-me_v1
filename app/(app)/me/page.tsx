@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { DeleteAccount } from "@/components/profile/DeleteAccount";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { EditProfileForm } from "@/components/profile/EditProfileForm";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { VerifyContact } from "@/components/profile/VerifyContact";
@@ -83,6 +84,7 @@ async function Me() {
         <SignOutButton />
         <DeleteAccount />
       </div>
+      <LegalLinks />
     </div>
   );
 }

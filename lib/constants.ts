@@ -44,3 +44,6 @@ export const REPORT_REASONS = [
 
 export const MAX_HOBBIES = 10;
 export const AVATAR_SIZE = 512;
+
+/** Change this date whenever the Terms, Privacy Policy or Community rules change. */
+export const TERMS_VERSION = "2026-12-19";

@@ -5,6 +5,7 @@ import { AreaPicker } from "@/components/feed/AreaPicker";
 import { FilterRow } from "@/components/feed/FilterRow";
 import { HostPrompt } from "@/components/feed/HostPrompt";
 import { PostCard } from "@/components/feed/PostCard";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
 import { getFeedAreaId, getMe, getViewer } from "@/lib/me";
 import { socialLines } from "@/lib/social";
@@ -131,6 +132,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
           />
         </div>
       )}
+      <LegalLinks className="pt-4" />
     </div>
   );
 }
