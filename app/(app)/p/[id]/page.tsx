@@ -5,6 +5,8 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { CancelPlan } from "@/components/plan/CancelPlan";
 import { LeavePlan } from "@/components/plan/LeavePlan";
+import { TellSomeone } from "@/components/safety/TellSomeone";
+import { tellSomeoneText } from "@/lib/tell-someone";
 import { ShareButton } from "@/components/plan/ShareButton";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { LISTENER_NOTE, LISTENER_SLUG } from "@/lib/constants";
@@ -182,6 +184,20 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
+
+      {!post.is_over && post.mode === "offline" && (mine || (post.i_joined && chatId)) && (
+        <TellSomeone
+          text={tellSomeoneText({
+            title: post.title,
+            names: mine ? [] : [post.host_first_name],
+            startsAt: post.starts_at,
+            timeKind: post.time_kind,
+            area: post.area_name,
+            tz,
+          })}
+          path={`/p/${post.id}`}
+        />
+      )}
 
       {post.category_slug === LISTENER_SLUG && (
         <p role="note" className="rounded-card bg-accent-soft p-4 text-sm">

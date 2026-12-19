@@ -4,6 +4,8 @@ import { ChatMenu } from "@/components/chat/ChatMenu";
 import { ChatRoom } from "@/components/chat/ChatRoom";
 import { SafetyBanner } from "@/components/chat/SafetyBanner";
 import { LeavePlan } from "@/components/plan/LeavePlan";
+import { TellSomeone } from "@/components/safety/TellSomeone";
+import { tellSomeoneText } from "@/lib/tell-someone";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { confirmPlan } from "@/lib/actions/chat";
 import { getMe } from "@/lib/me";
@@ -79,6 +81,19 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       </header>
 
       {chat.mode === "offline" && <SafetyBanner conversationId={chat.id} />}
+      {chat.mode === "offline" && chat.post_status !== "cancelled" && chat.join_status !== "left" && (
+        <TellSomeone
+          text={tellSomeoneText({
+            title: chat.title,
+            names: chat.members.map((m) => m.first_name),
+            startsAt: chat.starts_at,
+            timeKind: chat.time_kind,
+            area: chat.area,
+            tz: timeZone,
+          })}
+          path={chat.post_id ? `/p/${chat.post_id}` : null}
+        />
+      )}
 
       {chat.kind === "join" && chat.post_status === "cancelled" && (
         <p className="rounded-card bg-bg p-3 text-sm">{isHost ? "You cancelled this plan." : "The host cancelled this plan."}</p>
