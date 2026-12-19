@@ -22,6 +22,20 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* A clear blue outline on whatever has keyboard focus (WCAG 2.4.7).
+   Text fields keep their border style and get a thicker blue edge instead. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-ink);
