@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { QUICK_REPLIES, LIMITS } from "@/lib/constants";
 import { markChatRead, sendMessage, type ChatMessage } from "@/lib/actions/chat";
 import { createClient } from "@/lib/supabase/client";
+import { checkMessage, readerWarning, senderWarning } from "@/lib/chat-safety";
 import { friendlyTime } from "@/lib/time";
 
 type Props = {
@@ -25,6 +26,8 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState<string>();
+  /** A typed message that needs a second look before it goes out. */
+  const [check, setCheck] = useState<{ body: string; warning: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -59,16 +62,23 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
-  function send(body: string) {
+  function send(body: string, confirmed = false) {
     const trimmed = body.trim();
     if (!trimmed || pending) return;
     setError(undefined);
+    const warning = confirmed ? null : senderWarning(checkMessage(trimmed));
+    if (warning) {
+      setCheck({ body: trimmed, warning });
+      return;
+    }
+    setCheck(null);
     startTransition(async () => {
       const result = await sendMessage(conversationId, trimmed);
       if (result.error) setError(result.error);
       else if (result.message) {
         setMessages((list) => addUnique(list, result.message!));
-        setText("");
+        // Keep anything typed while this one was sending.
+        setText((t) => (t.trim() === trimmed ? "" : t));
       }
     });
   }
@@ -81,6 +91,7 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
         )}
         {messages.map((m) => {
           const mine = m.sender_id === me;
+          const caution = mine ? null : readerWarning(checkMessage(m.body));
           return (
             <li key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
               {isGroup && !mine && <span className="px-2 text-xs text-muted">{names[m.sender_id] ?? "Someone"}</span>}
@@ -91,6 +102,11 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
               >
                 {m.body}
               </p>
+              {caution && (
+                <p role="note" className="mt-1 max-w-[80%] rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  ⚠️ {caution}
+                </p>
+              )}
               <span className="px-2 text-[11px] text-muted">{friendlyTime(m.created_at, tz)}</span>
             </li>
           );
@@ -114,6 +130,28 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
                 </button>
               ))}
             </div>
+            {check && (
+              <div role="alertdialog" aria-label="Check your message" className="mb-2 rounded-card border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                <p>{check.warning}</p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCheck(null)}
+                    className="min-h-11 flex-1 rounded-card border border-line bg-surface font-medium text-ink"
+                  >
+                    Edit message
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => send(check.body, true)}
+                    className="min-h-11 flex-1 rounded-card bg-accent font-semibold text-accent-ink disabled:opacity-60"
+                  >
+                    Send anyway
+                  </button>
+                </div>
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
