@@ -13,4 +13,9 @@ updates:
       # Small, safe updates come together in one pull request.
       minor-and-patch:
         update-types: [minor, patch]
+    # Big version jumps (like TypeScript 5 to 7) often break the build, so skip them here.
+    # Security fixes still come through Dependabot security updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels: [dependencies]
