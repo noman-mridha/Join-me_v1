@@ -22,14 +22,15 @@ type Props = {
   myArea: number;
   tonightOpen: boolean;
   minLocal: string;
+  initialCategoryId?: number | null;
 };
 
 const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 text-base outline-none focus:border-accent";
 const pill = "flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-accent";
 
-export function NewPostForm({ categories, areas, myArea, tonightOpen, minLocal }: Props) {
+export function NewPostForm({ categories, areas, myArea, tonightOpen, minLocal, initialCategoryId = null }: Props) {
   const [state, action] = useActionState(createPost, {} as FormState);
-  const [catId, setCatId] = useState<number | null>(null);
+  const [catId, setCatId] = useState<number | null>(initialCategoryId);
   const [mode, setMode] = useState<"online" | "offline">("offline");
   const [when, setWhen] = useState(tonightOpen ? "tonight" : "in1h");
 
@@ -56,6 +57,7 @@ export function NewPostForm({ categories, areas, myArea, tonightOpen, minLocal }
                 name="categoryId"
                 value={c.id}
                 required
+                defaultChecked={c.id === initialCategoryId}
                 className="peer sr-only"
                 onChange={() => setCatId(c.id)}
               />

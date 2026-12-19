@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LoginGateProvider, MemberLink } from "@/components/auth/LoginGate";
+import { HeaderProfile } from "@/components/auth/HeaderProfile";
+import { LoginGateProvider } from "@/components/auth/LoginGate";
 import { PHONE_LOGIN } from "@/lib/env";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { TabBarFallback, TabBarLinks } from "@/components/ui/TabBar";
@@ -18,14 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={<span className="size-11" />}>
             <NotificationBell />
           </Suspense>
-          <MemberLink
-            href="/me"
-            reason="Log in to see your profile"
-            aria-label="My profile"
-            className="flex size-11 items-center justify-center rounded-full bg-accent-soft text-lg"
-          >
-            🙂
-          </MemberLink>
+          <HeaderProfile />
           </div>
         </div>
       </header>

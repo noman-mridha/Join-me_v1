@@ -3,7 +3,8 @@ import { NewPostForm } from "@/components/post/NewPostForm";
 import { getMe } from "@/lib/me";
 import { dhakaAt, dhakaLocalNow } from "@/lib/time";
 
-async function NewPost() {
+async function NewPost({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
+  const { c } = await searchParams;
   const { supabase, areaId } = await getMe();
   const [{ data: categories }, { data: areas }] = await Promise.all([
     supabase
@@ -13,8 +14,11 @@ async function NewPost() {
       .order("sort_order"),
     supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
   ]);
+  // "Start a chess plan" from an empty feed picks Chess for you.
+  const initialCategoryId = categories?.find((x) => x.slug === c)?.id ?? null;
   return (
     <NewPostForm
+      initialCategoryId={initialCategoryId}
       categories={categories ?? []}
       areas={areas ?? []}
       myArea={areaId}
@@ -24,12 +28,12 @@ async function NewPost() {
   );
 }
 
-export default function NewPostPage() {
+export default function NewPostPage({ searchParams }: PageProps<"/new">) {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Start a plan</h1>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
-        <NewPost />
+        <NewPost searchParams={searchParams} />
       </Suspense>
     </>
   );

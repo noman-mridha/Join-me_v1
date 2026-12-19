@@ -20,7 +20,8 @@ const chip = (on: boolean) =>
 export function FilterRow({ categories, c, m }: { categories: Category[]; c?: string; m: Mode }) {
   return (
     <div className="space-y-3">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div className="relative -mx-4">
+      <div className="flex gap-2 overflow-x-auto px-4 pb-1 pr-12 [scrollbar-width:none]">
         <Link href={href(undefined, m)} className={chip(!c)}>
           All
         </Link>
@@ -30,6 +31,9 @@ export function FilterRow({ categories, c, m }: { categories: Category[]; c?: st
             {cat.name}
           </Link>
         ))}
+      </div>
+        {/* Shows there is more to scroll to. */}
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-bg to-transparent" />
       </div>
       <div className="grid grid-cols-3 rounded-full border border-line bg-surface p-1 text-sm">
         {(

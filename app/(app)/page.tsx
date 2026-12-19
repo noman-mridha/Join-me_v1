@@ -13,6 +13,17 @@ import { isoDaysAgo } from "@/lib/time";
 
 type Search = { c?: string; m?: string };
 
+/** "No chess plans yet. Be the first to start one." */
+function emptyText(category?: string) {
+  return category
+    ? `No ${category.toLowerCase()} plans yet. Be the first to start one.`
+    : "No plans yet. Be the first to start one.";
+}
+
+function startLabel(category?: string) {
+  return category ? `Start a ${category.toLowerCase()} plan` : "Start a plan";
+}
+
 async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const { c, m } = await searchParams;
   const mode = m === "online" || m === "offline" ? m : undefined;
@@ -71,10 +82,13 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
         posts.map((p) => <PostCard key={p.id} post={p} me={userId} chatId={chatFor.get(p.id)} />)
       ) : (
         <div className="rounded-card border border-line bg-surface p-6 text-center">
-          <p className="font-medium">No plans nearby yet. Start one, or try a quiet tap.</p>
+          <p className="font-medium">{emptyText(category?.name)}</p>
           <div className="mt-4 flex gap-2">
-            <Link href="/new" className="flex min-h-11 flex-1 items-center justify-center rounded-card bg-accent font-semibold text-accent-ink">
-              Start a plan
+            <Link
+              href={category ? `/new?c=${category.slug}` : "/new"}
+              className="flex min-h-11 flex-1 items-center justify-center rounded-card bg-accent px-2 font-semibold text-accent-ink"
+            >
+              {startLabel(category?.name)}
             </Link>
             <Link href="/quiet" className="flex min-h-11 flex-1 items-center justify-center rounded-card border border-line font-medium">
               Quiet tap
@@ -124,9 +138,9 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
         posts.map((p) => <PostCard key={p.id} post={p} guest />)
       ) : (
         <div className="rounded-card border border-line bg-surface p-6 text-center">
-          <p className="font-medium">No plans nearby yet. Log in to start the first one.</p>
+          <p className="font-medium">{emptyText(category?.name)}</p>
           <LoginButton
-            label="Log in"
+            label={startLabel(category?.name)}
             reason="Log in to start a plan"
             className="mt-4 min-h-11 w-full rounded-card bg-accent font-semibold text-accent-ink"
           />
