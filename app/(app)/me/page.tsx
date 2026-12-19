@@ -4,6 +4,7 @@ import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { DeleteAccount } from "@/components/profile/DeleteAccount";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { EditProfileForm } from "@/components/profile/EditProfileForm";
+import { FeedbackForm } from "@/components/profile/FeedbackForm";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { VerifyContact } from "@/components/profile/VerifyContact";
 import { unblockUser } from "@/lib/actions/safety";
@@ -79,6 +80,11 @@ async function Me() {
         ) : (
           <p className="text-sm text-muted">You haven&apos;t blocked anyone.</p>
         )}
+      </section>
+
+      <section>
+        <h2 className="mb-2 font-semibold">Something wrong? Tell us</h2>
+        <FeedbackForm />
       </section>
 
       <div className="space-y-2">

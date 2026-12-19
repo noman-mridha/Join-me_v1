@@ -19,6 +19,7 @@ export default function PrivacyPage() {
         <li>Your first name, area, interests, and, if you add them, your photo, bio and hobbies.</li>
         <li>The plans you post or join, and the messages you send in chats.</li>
         <li>Your &quot;I&apos;m free&quot; statuses, reports you send, and people you block.</li>
+        <li>Feedback you send from the Me page. Only the Join Me team reads it.</li>
         <li>When you agreed to these rules, and basic notices we send you inside the app.</li>
       </ul>
 

@@ -237,6 +237,31 @@ export type Database = {
           },
         ];
       };
+      feedback: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: number;
+          page: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: never;
+          page?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: never;
+          page?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       messages: {
         Row: {
           body: string;
