@@ -17,12 +17,12 @@ type Search = { c?: string; m?: string };
 /** "No chess plans yet. Be the first to start one." */
 function emptyText(category?: string) {
   return category
-    ? `No ${category.toLowerCase()} plans yet. Be the first to start one.`
+    ? `No “${category}” plans yet. Be the first to start one.`
     : "No plans yet. Be the first to start one.";
 }
 
 function startLabel(category?: string) {
-  return category ? `Start a ${category.toLowerCase()} plan` : "Start a plan";
+  return category ? `Start a “${category}” plan` : "Start a plan";
 }
 
 async function Feed({ searchParams }: { searchParams: Promise<Search> }) {

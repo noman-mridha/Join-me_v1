@@ -24,7 +24,26 @@ export const TITLE_PLACEHOLDERS: Record<string, string> = {
   "online-games": "A few rounds online",
   "board-games": "Board games at the café",
   "just-talking": "Chat over tea in the park",
+  "deep-talk": "Long talk about life over tea",
+  "eat-together": "Try the new biryani place",
+  "study-together": "Study at the library café",
+  "share-advice": "Advice on starting a small business",
+  "new-in-town": "New here, keen to meet people",
+  "practice-english": "Practise speaking English over coffee",
+  "someone-to-talk-to": "Need someone to listen for a bit",
+  "work-out": "Morning run in the park",
+  "pray-together": "Friday prayers together",
+  "explore-city": "Photo walk in Old Dhaka",
+  "make-something": "Jam session, bring your guitar",
 };
+
+/** "Online games" plans can name the game. */
+export const ONLINE_GAMES_SLUG = "online-games";
+
+/** Plans where someone wants a listener get a short safety note. */
+export const LISTENER_SLUG = "someone-to-talk-to";
+export const LISTENER_NOTE =
+  "Join Me is not a crisis service. If you or someone else is in danger, call your local emergency number (999 in Bangladesh). Use Report if anyone makes you feel unsafe.";
 
 export const DEFAULT_DURATION_HOURS = 2;
 /** "Decide in chat" plans stay open this long while people agree on a time. */

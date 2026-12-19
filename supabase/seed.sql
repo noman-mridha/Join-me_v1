@@ -6,7 +6,9 @@ insert into public.categories (slug, name, emoji, quiet_phrase, supports_online,
  ('coffee','Coffee','☕','get tea or coffee', false, true, 5),
  ('online-games','Online games','🎮','play online games', true, false, 6),
  ('board-games','Board games','🧩','play board games', true, true, 7),
- ('just-talking','Just talking','💬','just talk', true, true, 8);
+ ('just-talking','Just talking','💬','just talk', true, true, 8)
+-- Migration 0015 adds the rest and sets names and order; keep its values.
+on conflict (slug) do nothing;
 
 -- Approximate centre points. Edit names or add areas any time.
 insert into public.areas (slug, name, lat, lng) values

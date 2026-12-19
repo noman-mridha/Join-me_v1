@@ -18,6 +18,7 @@ export type FeedPost = {
   host_is_verified?: boolean;
   joined_count: number;
   i_joined?: boolean;
+  game_name?: string | null;
 };
 
 /** Leads with the activity, not a face. */
@@ -59,7 +60,7 @@ export function PostCard({
               </Link>
             )}
             {" · "}
-            {post.mode === "online" ? "Online" : (post.area_name ?? "In person")}
+            {post.mode === "online" ? (post.game_name ? `Online · ${post.game_name}` : "Online") : (post.area_name ?? "In person")}
           </p>
           <p className="mt-0.5 text-sm">
             <span className="font-medium">{planTime(post.starts_at, post.time_kind, tz)}</span>

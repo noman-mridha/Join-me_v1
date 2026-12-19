@@ -16,6 +16,7 @@ type ChatInfo = {
   mode: "online" | "offline";
   starts_at: string | null;
   time_kind?: string | null;
+  game?: string | null;
   area: string | null;
   post_id: string | null;
   host_id: string | null;
@@ -68,7 +69,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           <p className="text-sm text-muted">
             {`With ${who}`}
             {chat.starts_at && ` · ${planTime(chat.starts_at, chat.time_kind, timeZone)}`}
-            {chat.mode === "online" ? " · Online" : chat.area ? ` · ${chat.area}` : chat.kind === "join" ? " · In person" : ""}
+            {chat.mode === "online" ? (chat.game ? ` · Online · ${chat.game}` : " · Online") : chat.area ? ` · ${chat.area}` : chat.kind === "join" ? " · In person" : ""}
           </p>
         </div>
         <ChatMenu members={chat.members} conversationId={chat.id} />

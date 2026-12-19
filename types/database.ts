@@ -358,6 +358,7 @@ export type Database = {
       };
       posts: {
         Row: {
+          game_name: string | null;
           area_id: number | null;
           category_id: number;
           created_at: string;
@@ -375,6 +376,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          game_name?: string | null;
           area_id?: number | null;
           category_id: number;
           created_at?: string;
@@ -391,6 +393,7 @@ export type Database = {
           title: string;
         };
         Update: {
+          game_name?: string | null;
           area_id?: number | null;
           category_id?: number;
           created_at?: string;
@@ -792,6 +795,7 @@ export type Database = {
           starts_at: string;
           time_kind: string;
           title: string;
+          game_name: string | null;
         }[];
       };
       get_hosted_count: { Args: { p_user_id: string }; Returns: number };
@@ -849,6 +853,7 @@ export type Database = {
           starts_at: string;
           time_kind: string;
           title: string;
+          game_name: string | null;
         }[];
       };
       get_public_feed: {
@@ -869,6 +874,7 @@ export type Database = {
           starts_at: string;
           time_kind: string;
           title: string;
+          game_name: string | null;
         }[];
       };
       get_quiet_match: { Args: { p_match_id: string }; Returns: Json };

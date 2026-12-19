@@ -5,7 +5,7 @@ import { createPost } from "@/lib/actions/posts";
 import type { FormState } from "@/lib/actions/profile";
 import { SubmitButton } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
-import { LIMITS, TITLE_PLACEHOLDERS } from "@/lib/constants";
+import { LIMITS, LISTENER_NOTE, LISTENER_SLUG, ONLINE_GAMES_SLUG, TITLE_PLACEHOLDERS } from "@/lib/constants";
 
 type Category = {
   id: number;
@@ -75,6 +75,11 @@ export function NewPostForm({ categories, areas, myArea, minLocal, zone, initial
             </label>
           ))}
         </div>
+        {cat?.slug === LISTENER_SLUG && (
+          <p role="note" className="mt-3 rounded-card bg-accent-soft p-3 text-sm">
+            {LISTENER_NOTE}
+          </p>
+        )}
       </fieldset>
 
       <div className="space-y-2">
@@ -87,7 +92,7 @@ export function NewPostForm({ categories, areas, myArea, minLocal, zone, initial
           required
           minLength={3}
           maxLength={LIMITS.title}
-          placeholder={(cat && TITLE_PLACEHOLDERS[cat.slug]) ?? "Chess at the tea stall"}
+          placeholder={(cat && TITLE_PLACEHOLDERS[cat.slug]) ?? "Tea and a long chat"}
           className={field}
         />
       </div>
@@ -111,6 +116,16 @@ export function NewPostForm({ categories, areas, myArea, minLocal, zone, initial
         </fieldset>
       ) : (
         <input type="hidden" name="mode" value={effectiveMode} />
+      )}
+
+      {cat?.slug === ONLINE_GAMES_SLUG && (
+        <div className="space-y-2">
+          <label htmlFor="gameName" className="block text-sm font-medium">
+            Which game? <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="gameName" name="gameName" maxLength={30} placeholder="Free Fire, PUBG Mobile, Valorant…" className={field} />
+          <p className="text-sm text-muted">Share your in-game name in the chat, not here.</p>
+        </div>
       )}
 
       {effectiveMode === "offline" && (

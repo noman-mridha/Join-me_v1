@@ -46,6 +46,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
     ends_at: end.toISOString(),
     time_kind: p.when === "custom" ? "fixed" : p.when,
     max_people: p.maxPeople ?? null,
+    game_name: p.mode === "online" ? (p.gameName ?? null) : null,
   });
   if (error) return { error: friendly(error, "We couldn't post your plan. Please try again.") };
 

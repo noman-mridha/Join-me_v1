@@ -47,6 +47,13 @@ export default function RulesPage() {
         <li>If you can&apos;t come, leave the plan or tell the group early.</li>
       </ul>
 
+      <h2>7. &ldquo;Someone to talk to&rdquo; plans</h2>
+      <ul>
+        <li>Listen kindly and don&apos;t judge. Keep what you hear private.</li>
+        <li>Join Me is not a crisis or counselling service, and people here are not doctors.</li>
+        <li>If someone may be in danger, call the local emergency number (999 in Bangladesh) straight away.</li>
+      </ul>
+
       <h2>If something goes wrong</h2>
       <p>
         Tap the <strong>⋯</strong> button on a plan, a profile or a chat to report or block someone. Reports are private: the

@@ -5,6 +5,7 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { ShareButton } from "@/components/plan/ShareButton";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
+import { LISTENER_NOTE, LISTENER_SLUG } from "@/lib/constants";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getViewer } from "@/lib/me";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   const { id } = await params;
   const { post } = await loadPost(id);
   if (!post) return { title: "Plan not found · Join Me", robots: { index: false } };
-  const where = post.mode === "online" ? "Online" : (post.area_name ?? "In person");
+  const where = post.mode === "online" ? (post.game_name ? `Online · ${post.game_name}` : "Online") : (post.area_name ?? "In person");
   const tz = await viewerTimeZone();
   const when =
     post.time_kind === "flexible" ? "Time to agree in chat" : `${fullDateTime(post.starts_at, tz)} (${zoneName(tz)} time)`;
@@ -123,7 +124,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">Where</dt>
-          <dd>{post.mode === "online" ? "Online" : (post.area_name ?? "In person, place to agree in chat")}</dd>
+          <dd>{post.mode === "online" ? (post.game_name ? `Online · ${post.game_name}` : "Online") : (post.area_name ?? "In person, place to agree in chat")}</dd>
         </div>
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">People</dt>
@@ -174,6 +175,11 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
 
+      {post.category_slug === LISTENER_SLUG && (
+        <p role="note" className="rounded-card bg-accent-soft p-4 text-sm">
+          {LISTENER_NOTE}
+        </p>
+      )}
       <p className="text-center text-sm text-muted">Always meet in a public place, and tell someone where you are going.</p>
     </article>
   );
