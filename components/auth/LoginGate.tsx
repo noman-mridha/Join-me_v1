@@ -43,7 +43,7 @@ export function LoginGateProvider({ phoneEnabled, children }: { phoneEnabled: bo
     <GateContext.Provider value={{ signedIn, ask }}>
       {children}
       <Sheet open={reason !== null} onClose={() => setReason(null)} title={reason ?? "Log in"}>
-        <p className="text-muted">It takes under a minute. We&apos;ll email you a code. Others only ever see your first name and area.</p>
+        <p className="text-muted">It takes under a minute. We&apos;ll email you a code. Others only see your first name and what you add to your profile.</p>
         {reason !== null && <LoginForm next={next} phoneEnabled={phoneEnabled} onDone={done} />}
       </Sheet>
     </GateContext.Provider>

@@ -12,13 +12,12 @@ export type FormState = { error?: string };
 export async function completeOnboarding(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = onboardingSchema.safeParse({
     firstName: formData.get("firstName"),
-    areaId: formData.get("areaId"),
     interests: formData.getAll("interests"),
     adult: formData.get("adult"),
     agree: formData.get("agree"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
-  const { firstName, areaId, interests } = parsed.data;
+  const { firstName, interests } = parsed.data;
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -36,7 +35,6 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
     .from("profiles")
     .update({
       first_name: firstName,
-      area_id: areaId,
       onboarded_at: new Date().toISOString(),
       terms_accepted_at: new Date().toISOString(),
       terms_version: TERMS_VERSION,
@@ -61,7 +59,7 @@ export async function updateProfile(_prev: FormState & { saved?: boolean }, form
 
   const { error } = await supabase
     .from("profiles")
-    .update({ first_name: firstName, area_id: areaId, bio: bio || null, hobbies })
+    .update({ first_name: firstName, area_id: areaId ?? null, bio: bio || null, hobbies })
     .eq("id", userId);
   if (error) return { error: "We couldn't save your profile. Please try again." };
 

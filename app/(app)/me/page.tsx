@@ -46,7 +46,7 @@ async function Me() {
 
       <section className="space-y-2">
         <h2 className="font-semibold">Your account</h2>
-        <p className="text-sm text-muted">Only you can see this. Others only ever see your first name and area.</p>
+        <p className="text-sm text-muted">Only you can see this. Others only see your first name and what you add to your profile.</p>
         <div className="space-y-2 rounded-card border border-line bg-surface p-4">
           {(phoneOk || PHONE_LOGIN) && (
             <div>

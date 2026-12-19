@@ -8,13 +8,12 @@ import { FormError } from "@/components/ui/FormError";
 import { LIMITS } from "@/lib/constants";
 
 type Props = {
-  areas: { id: number; name: string }[];
   categories: { id: number; name: string; emoji: string | null }[];
 };
 
 const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 text-base outline-none focus:border-accent";
 
-export function OnboardingForm({ areas, categories }: Props) {
+export function OnboardingForm({ categories }: Props) {
   const [state, action] = useActionState(completeOnboarding, {} as FormState);
 
   return (
@@ -31,22 +30,6 @@ export function OnboardingForm({ areas, categories }: Props) {
           required
           className={field}
         />
-      </div>
-
-      <div className="space-y-2">
-        <label htmlFor="areaId" className="block text-sm font-medium">
-          Your area
-        </label>
-        <select id="areaId" name="areaId" required defaultValue="" className={field}>
-          <option value="" disabled>
-            Pick your area
-          </option>
-          {areas.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
       </div>
 
       <fieldset className="space-y-2">

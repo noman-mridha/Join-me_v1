@@ -24,8 +24,9 @@ export function EditProfileForm({ profile, interests, areas, categories }: Props
         <input id="firstName" name="firstName" defaultValue={profile.first_name ?? ""} maxLength={LIMITS.firstName} required className={field} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="areaId" className="text-sm font-medium">Area</label>
+        <label htmlFor="areaId" className="text-sm font-medium">Area in Dhaka (optional)</label>
         <select id="areaId" name="areaId" defaultValue={profile.area_id ?? ""} className={field}>
+          <option value="">No area</option>
           {areas.map((a) => (
             <option key={a.id} value={a.id}>{a.name}</option>
           ))}

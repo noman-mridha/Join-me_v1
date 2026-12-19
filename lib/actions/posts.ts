@@ -41,7 +41,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
     category_id: p.categoryId,
     title: p.title,
     mode: p.mode,
-    area_id: p.mode === "offline" ? p.areaId : null,
+    area_id: p.mode === "offline" ? (p.areaId ?? null) : null,
     starts_at: start.toISOString(),
     ends_at: end.toISOString(),
     time_kind: p.when === "custom" ? "fixed" : p.when,
@@ -74,7 +74,9 @@ export async function markMeetup(formData: FormData) {
 
 export async function setFeedArea(formData: FormData) {
   const areaId = Number(formData.get("areaId"));
-  if (!Number.isInteger(areaId) || areaId <= 0) return;
-  (await cookies()).set(AREA_COOKIE, String(areaId), { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
+  const jar = await cookies();
+  // "Anywhere" is saved too, so it wins over the area on your profile.
+  const value = Number.isInteger(areaId) && areaId > 0 ? String(areaId) : "any";
+  jar.set(AREA_COOKIE, value, { maxAge: 60 * 60 * 24 * 365, path: "/", sameSite: "lax" });
   revalidatePath("/");
 }

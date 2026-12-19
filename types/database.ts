@@ -767,7 +767,7 @@ export type Database = {
       get_chat: { Args: { p_id: string }; Returns: Json };
       get_feed: {
         Args: {
-          p_area_id: number;
+          p_area_id: number | null;
           p_category_id?: number;
           p_mode?: Database["public"]["Enums"]["post_mode"];
         };

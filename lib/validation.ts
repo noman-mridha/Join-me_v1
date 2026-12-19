@@ -26,7 +26,6 @@ export const onboardingSchema = z.object({
     .min(1, "Please enter your first name.")
     .max(LIMITS.firstName, "First name is too long.")
     .regex(/^\S+$/, "Just your first name, please (no spaces)."),
-  areaId: z.coerce.number().int().positive("Please pick your area."),
   interests: z.array(z.coerce.number().int().positive()).min(1, "Pick at least one interest."),
   adult: z.literal("on", { error: "You need to be 18 or older to use Join Me." }),
   agree: z.literal("on", { error: "Please agree to the Terms, Privacy Policy and Community rules." }),
@@ -58,9 +57,7 @@ export const postSchema = z
       z.number().min(2, "Max people must be at least 2.").max(20, "Max people can be up to 20.").optional(),
     ),
   })
-  .refine((p) => p.mode === "online" || (p.areaId ?? 0) > 0, {
-    message: "Pick an area for a plan in person.",
-  });
+  .refine((p) => p.areaId === undefined || p.areaId > 0, { message: "Pick an area from the list." });
 
 export const messageSchema = z.object({
   conversationId: z.uuid(),
@@ -81,7 +78,7 @@ export const reportSchema = z.object({
 
 export const profileSchema = z.object({
   firstName: onboardingSchema.shape.firstName,
-  areaId: onboardingSchema.shape.areaId,
+  areaId: optionalNumber,
   bio: z.string().trim().max(LIMITS.bio, `Keep your bio under ${LIMITS.bio} characters.`),
   interests: z.array(z.coerce.number().int().positive()).min(1, "Pick at least one interest."),
   hobbies: z

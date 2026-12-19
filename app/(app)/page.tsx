@@ -128,8 +128,8 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
       <div className="rounded-card border border-accent/40 bg-accent-soft p-4">
         <p className="font-semibold">Welcome to Join Me 👋</p>
         <p className="mt-1 text-sm">
-          Look around freely. To join a plan, post one or chat, log in with a quick code. Only your first name and area
-          are ever shown.
+          Look around freely. To join a plan, post one or chat, log in with a quick code. Others only see your first
+          name and what you add to your profile.
         </p>
       </div>
       <AreaPicker areas={areas ?? []} value={areaId} />

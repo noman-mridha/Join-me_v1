@@ -57,7 +57,7 @@ export function PostCard({
               </Link>
             )}
             {" · "}
-            {post.mode === "online" ? "Online" : post.area_name}
+            {post.mode === "online" ? "Online" : (post.area_name ?? "In person")}
           </p>
           <p className="mt-0.5 text-sm">
             <span className="font-medium">{planTime(post.starts_at, post.time_kind)}</span>

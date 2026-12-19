@@ -82,8 +82,8 @@ export function LoginForm({ next = "/", phoneEnabled, onDone }: Props) {
           <FormError message={sent.method === method ? sent.error : undefined} />
           <SubmitButton pendingText="Sending…">Send code</SubmitButton>
           <p className="text-center text-xs text-muted">
-            {method === "phone" ? "We'll text you a 6-digit code." : "We'll email you a 6-digit code."} Only your first
-            name and area are ever shown to others.
+            {method === "phone" ? "We'll text you a 6-digit code." : "We'll email you a 6-digit code."} Others only see
+            your first name and what you add to your profile.
           </p>
         </form>
       </div>

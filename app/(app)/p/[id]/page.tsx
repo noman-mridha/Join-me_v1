@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   const { id } = await params;
   const { post } = await loadPost(id);
   if (!post) return { title: "Plan not found · Join Me", robots: { index: false } };
-  const where = post.mode === "online" ? "Online" : post.area_name;
+  const where = post.mode === "online" ? "Online" : (post.area_name ?? "In person");
   const when = post.time_kind === "flexible" ? "Time to agree in chat" : fullDateTime(post.starts_at);
   const description = `${post.category_name} · ${where} · ${when}. Tap Join, chat, and meet in a public place.`;
   return {
@@ -101,7 +101,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">Where</dt>
-          <dd>{post.mode === "online" ? "Online" : post.area_name}</dd>
+          <dd>{post.mode === "online" ? "Online" : (post.area_name ?? "In person, place to agree in chat")}</dd>
         </div>
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">People</dt>

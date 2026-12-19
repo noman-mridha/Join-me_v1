@@ -11,16 +11,19 @@ export async function getMe() {
   if (!userId) redirect("/login");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, first_name, area_id, avatar_url, is_verified")
+    .select("id, first_name, area_id, avatar_url, is_verified, onboarded_at")
     .eq("id", userId)
     .single();
-  if (!profile?.area_id) redirect("/onboarding");
+  if (!profile?.onboarded_at) redirect("/onboarding");
+  // The area is optional now: null means "anywhere".
   return { supabase, userId, profile, areaId: profile.area_id };
 }
 
-/** The area the feed is showing: the saved picker choice, else the user's own area. */
-export async function getFeedAreaId<T extends number | null>(fallback: T): Promise<number | T> {
-  const saved = Number((await cookies()).get(AREA_COOKIE)?.value);
+/** The area the feed sorts by: the saved picker choice ("any" = anywhere), else the user's own area, else none. */
+export async function getFeedAreaId(fallback: number | null): Promise<number | null> {
+  const raw = (await cookies()).get(AREA_COOKIE)?.value;
+  if (raw === "any") return null;
+  const saved = Number(raw);
   return Number.isInteger(saved) && saved > 0 ? saved : fallback;
 }
 

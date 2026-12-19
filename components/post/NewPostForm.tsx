@@ -19,7 +19,7 @@ type Category = {
 type Props = {
   categories: Category[];
   areas: { id: number; name: string }[];
-  myArea: number;
+  myArea: number | null;
   minLocal: string;
   initialCategoryId?: number | null;
 };
@@ -114,9 +114,10 @@ export function NewPostForm({ categories, areas, myArea, minLocal, initialCatego
       {effectiveMode === "offline" && (
         <div className="space-y-2">
           <label htmlFor="areaId" className="block text-sm font-medium">
-            Area
+            Area in Dhaka <span className="font-normal text-muted">(optional)</span>
           </label>
-          <select id="areaId" name="areaId" defaultValue={myArea} className={field}>
+          <select id="areaId" name="areaId" defaultValue={myArea ?? ""} className={field}>
+            <option value="">No area</option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
