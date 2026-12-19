@@ -21,17 +21,16 @@ function clock(d: Date) {
   return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
 }
 
-/** "Tonight 7 PM", "Today 3:30 PM", "Tomorrow 5 PM", "Fri 4 PM", "24 Dec 6 PM" (Dhaka time). */
+/** "Today 3:30 PM", "Tomorrow 5 PM", "Fri 26 Dec, 4 PM" (Dhaka time). Always a real day, never "tonight". */
 export function friendlyTime(value: string | Date, now = new Date()): string {
   const d = new Date(value);
   const diff = dayNumber(d) - dayNumber(now);
   const t = dhaka(d);
   let day: string;
-  if (diff === 0) day = t.getUTCHours() >= 17 ? "Tonight" : "Today";
+  if (diff === 0) day = "Today";
   else if (diff === 1) day = "Tomorrow";
   else if (diff === -1) day = "Yesterday";
-  else if (diff > 1 && diff < 7) day = WEEKDAYS[t.getUTCDay()];
-  else day = `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}`;
+  else return `${WEEKDAYS[t.getUTCDay()]} ${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}, ${clock(d)}`;
   return `${day} ${clock(d)}`;
 }
 
@@ -74,4 +73,13 @@ export function fullDateTime(value: string | Date): string {
   const d = new Date(value);
   const t = dhaka(d);
   return `${WEEKDAYS[t.getUTCDay()]} ${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}, ${clock(d)}`;
+}
+
+export type TimeKind = "now" | "fixed" | "flexible";
+
+/** What a plan card says for "when": "Now", "Today 7 PM", or "Time to agree in chat". */
+export function planTime(startsAt: string, timeKind: string | null | undefined, now = new Date()): string {
+  if (timeKind === "flexible") return "Time to agree in chat";
+  if (timeKind === "now" && new Date(startsAt).getTime() > now.getTime() - 2 * 60 * 60 * 1000) return "Now";
+  return friendlyTime(startsAt, now);
 }

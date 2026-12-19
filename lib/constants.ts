@@ -24,6 +24,8 @@ export const TITLE_PLACEHOLDERS: Record<string, string> = {
 };
 
 export const DEFAULT_DURATION_HOURS = 2;
+/** "Decide in chat" plans stay open this long while people agree on a time. */
+export const FLEXIBLE_OPEN_DAYS = 7;
 
 /** Tapping one sends it straight away. */
 export const QUICK_REPLIES = [

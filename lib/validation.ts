@@ -52,7 +52,7 @@ export const postSchema = z
       .max(LIMITS.title, `Keep the title under ${LIMITS.title} characters.`),
     mode: z.enum(["online", "offline"], { error: "Pick online or offline." }),
     areaId: optionalNumber,
-    when: z.enum(["in1h", "tonight", "tomorrow", "custom"], { error: "Pick a time." }),
+    when: z.enum(["now", "custom", "flexible"], { error: "Pick when." }),
     custom: z.string().optional(),
     maxPeople: optionalNumber.pipe(
       z.number().min(2, "Max people must be at least 2.").max(20, "Max people can be up to 20.").optional(),

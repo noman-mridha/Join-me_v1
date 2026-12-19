@@ -6,7 +6,7 @@ import { SafetyBanner } from "@/components/chat/SafetyBanner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { confirmPlan } from "@/lib/actions/chat";
 import { getMe } from "@/lib/me";
-import { friendlyTime } from "@/lib/time";
+import { planTime } from "@/lib/time";
 
 type ChatInfo = {
   id: string;
@@ -15,6 +15,7 @@ type ChatInfo = {
   emoji: string | null;
   mode: "online" | "offline";
   starts_at: string | null;
+  time_kind?: string | null;
   area: string | null;
   post_id: string | null;
   host_id: string | null;
@@ -66,7 +67,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
           </h1>
           <p className="text-sm text-muted">
             {`With ${who}`}
-            {chat.starts_at && ` · ${friendlyTime(chat.starts_at)}`}
+            {chat.starts_at && ` · ${planTime(chat.starts_at, chat.time_kind)}`}
             {` · ${chat.mode === "online" ? "Online" : chat.area}`}
           </p>
         </div>

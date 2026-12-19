@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { NewPostForm } from "@/components/post/NewPostForm";
 import { getMe } from "@/lib/me";
-import { dhakaAt, dhakaLocalNow } from "@/lib/time";
+import { dhakaLocalNow } from "@/lib/time";
 
 async function NewPost({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
   const { c } = await searchParams;
@@ -22,7 +22,6 @@ async function NewPost({ searchParams }: { searchParams: Promise<{ c?: string | 
       categories={categories ?? []}
       areas={areas ?? []}
       myArea={areaId}
-      tonightOpen={dhakaAt(19) > new Date()}
       minLocal={dhakaLocalNow()}
     />
   );

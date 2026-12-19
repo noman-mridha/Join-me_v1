@@ -20,7 +20,6 @@ type Props = {
   categories: Category[];
   areas: { id: number; name: string }[];
   myArea: number;
-  tonightOpen: boolean;
   minLocal: string;
   initialCategoryId?: number | null;
 };
@@ -28,22 +27,26 @@ type Props = {
 const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 text-base outline-none focus:border-accent";
 const pill = "flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-accent";
 
-export function NewPostForm({ categories, areas, myArea, tonightOpen, minLocal, initialCategoryId = null }: Props) {
+export function NewPostForm({ categories, areas, myArea, minLocal, initialCategoryId = null }: Props) {
   const [state, action] = useActionState(createPost, {} as FormState);
   const [catId, setCatId] = useState<number | null>(initialCategoryId);
   const [mode, setMode] = useState<"online" | "offline">("offline");
-  const [when, setWhen] = useState(tonightOpen ? "tonight" : "in1h");
+  const [when, setWhen] = useState<"now" | "custom" | "flexible">("now");
 
   const cat = categories.find((c) => c.id === catId);
   const both = !cat || (cat.supports_online && cat.supports_offline);
   const effectiveMode = cat && !both ? (cat.supports_offline ? "offline" : "online") : mode;
 
   const times = [
-    ["in1h", "In 1 hour"],
-    ...(tonightOpen ? [["tonight", "Tonight 7 PM"]] : []),
-    ["tomorrow", "Tomorrow evening"],
-    ["custom", "Pick a time"],
-  ];
+    ["now", "Now"],
+    ["custom", "Pick a day and time"],
+    ["flexible", "Decide in chat"],
+  ] as const;
+  const whenHelp = {
+    now: "Starts now and lasts 2 hours.",
+    custom: "Lasts 2 hours from the time you pick (Dhaka time).",
+    flexible: "Agree on a time with the people who join. The plan stays open for 7 days.",
+  }[when];
 
   return (
     <form action={action} className="space-y-6">
@@ -144,7 +147,7 @@ export function NewPostForm({ categories, areas, myArea, tonightOpen, minLocal, 
         {when === "custom" && (
           <input type="datetime-local" name="custom" required min={minLocal} className={field} aria-label="Day and time" />
         )}
-        <p className="text-sm text-muted">Plans last 2 hours, Dhaka time.</p>
+        <p className="text-sm text-muted">{whenHelp}</p>
       </fieldset>
 
       <div className="space-y-2">

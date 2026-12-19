@@ -3,9 +3,9 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AREA_COOKIE, DEFAULT_DURATION_HOURS } from "@/lib/constants";
+import { AREA_COOKIE, DEFAULT_DURATION_HOURS, FLEXIBLE_OPEN_DAYS } from "@/lib/constants";
 import { getMe } from "@/lib/me";
-import { dhakaAt, parseDhakaLocal } from "@/lib/time";
+import { parseDhakaLocal } from "@/lib/time";
 import { firstError, postSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/actions/profile";
 
@@ -14,16 +14,16 @@ function friendly(error: { code?: string; message: string }, fallback: string) {
   return error.code === "P0001" ? error.message : fallback;
 }
 
-function startTime(when: string, custom: string | undefined): Date | string {
+/** Start and end of a new plan, or a message to show if the time can't work. */
+function planWindow(when: string, custom: string | undefined): { start: Date; end: Date } | string {
   const now = new Date();
-  if (when === "in1h") return new Date(now.getTime() + 60 * 60 * 1000);
-  if (when === "tonight") {
-    const t = dhakaAt(19);
-    return t > now ? t : "7 PM has passed today. Pick another time.";
-  }
-  if (when === "tomorrow") return dhakaAt(18, 1);
+  const hours = (h: number, from: Date) => new Date(from.getTime() + h * 60 * 60 * 1000);
+  if (when === "now") return { start: now, end: hours(DEFAULT_DURATION_HOURS, now) };
+  if (when === "flexible") return { start: now, end: hours(FLEXIBLE_OPEN_DAYS * 24, now) };
   const d = custom ? parseDhakaLocal(custom) : null;
-  return d ?? "Please pick a day and time.";
+  if (!d) return "Please pick a day and time.";
+  if (d.getTime() < now.getTime() - 10 * 60 * 1000) return "That time has passed. Pick a later one.";
+  return { start: d, end: hours(DEFAULT_DURATION_HOURS, d) };
 }
 
 export async function createPost(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -31,9 +31,9 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
   if (!parsed.success) return { error: firstError(parsed.error) };
   const p = parsed.data;
 
-  const start = startTime(p.when, p.custom);
-  if (typeof start === "string") return { error: start };
-  const end = new Date(start.getTime() + DEFAULT_DURATION_HOURS * 60 * 60 * 1000);
+  const window = planWindow(p.when, p.custom);
+  if (typeof window === "string") return { error: window };
+  const { start, end } = window;
 
   const { supabase, userId } = await getMe();
   const { error } = await supabase.from("posts").insert({
@@ -44,6 +44,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
     area_id: p.mode === "offline" ? p.areaId : null,
     starts_at: start.toISOString(),
     ends_at: end.toISOString(),
+    time_kind: p.when === "custom" ? "fixed" : p.when,
     max_people: p.maxPeople ?? null,
   });
   if (error) return { error: friendly(error, "We couldn't post your plan. Please try again.") };

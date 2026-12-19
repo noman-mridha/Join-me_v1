@@ -369,6 +369,7 @@ export type Database = {
           meetup_happened: boolean | null;
           mode: Database["public"]["Enums"]["post_mode"];
           starts_at: string;
+          time_kind: string;
           status: Database["public"]["Enums"]["post_status"];
           title: string;
         };
@@ -385,6 +386,7 @@ export type Database = {
           meetup_happened?: boolean | null;
           mode: Database["public"]["Enums"]["post_mode"];
           starts_at: string;
+          time_kind?: string;
           status?: Database["public"]["Enums"]["post_status"];
           title: string;
         };
@@ -400,6 +402,7 @@ export type Database = {
           meetup_happened?: boolean | null;
           mode?: Database["public"]["Enums"]["post_mode"];
           starts_at?: string;
+          time_kind?: string;
           status?: Database["public"]["Enums"]["post_status"];
           title?: string;
         };
@@ -781,6 +784,7 @@ export type Database = {
           joined_count: number;
           mode: Database["public"]["Enums"]["post_mode"];
           starts_at: string;
+          time_kind: string;
           title: string;
         }[];
       };
@@ -837,6 +841,7 @@ export type Database = {
           max_people: number | null;
           mode: Database["public"]["Enums"]["post_mode"];
           starts_at: string;
+          time_kind: string;
           title: string;
         }[];
       };
@@ -856,6 +861,7 @@ export type Database = {
           joined_count: number;
           mode: Database["public"]["Enums"]["post_mode"];
           starts_at: string;
+          time_kind: string;
           title: string;
         }[];
       };

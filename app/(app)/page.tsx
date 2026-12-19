@@ -48,6 +48,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
       .eq("host_id", userId)
       .eq("status", "active")
       .is("meetup_happened", null)
+      .neq("time_kind", "flexible")
       .lte("starts_at", isoDaysAgo(0))
       .order("starts_at", { ascending: false })
       .limit(1)

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
-import { friendlyTime } from "@/lib/time";
+import { planTime } from "@/lib/time";
 
 export type FeedPost = {
   id: string;
@@ -12,6 +12,7 @@ export type FeedPost = {
   mode: "online" | "offline";
   area_name: string | null;
   starts_at: string;
+  time_kind?: string | null;
   host_id?: string;
   host_first_name?: string | null;
   host_is_verified?: boolean;
@@ -59,7 +60,7 @@ export function PostCard({
             {post.mode === "online" ? "Online" : post.area_name}
           </p>
           <p className="mt-0.5 text-sm">
-            <span className="font-medium">{friendlyTime(post.starts_at)}</span>
+            <span className="font-medium">{planTime(post.starts_at, post.time_kind)}</span>
             <span className="text-muted"> · {post.joined_count} joined</span>
           </p>
         </div>

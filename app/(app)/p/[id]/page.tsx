@@ -8,7 +8,7 @@ import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getViewer } from "@/lib/me";
-import { friendlyTime, fullDateTime } from "@/lib/time";
+import { fullDateTime, planTime } from "@/lib/time";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   const { post } = await loadPost(id);
   if (!post) return { title: "Plan not found · Join Me", robots: { index: false } };
   const where = post.mode === "online" ? "Online" : post.area_name;
-  const description = `${post.category_name} · ${where} · ${fullDateTime(post.starts_at)}. Tap Join, chat, and meet in a public place.`;
+  const when = post.time_kind === "flexible" ? "Time to agree in chat" : fullDateTime(post.starts_at);
+  const description = `${post.category_name} · ${where} · ${when}. Tap Join, chat, and meet in a public place.`;
   return {
     title: `${post.title} · Join Me`,
     description,
@@ -90,8 +91,12 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">When</dt>
           <dd>
-            <span className="font-medium">{friendlyTime(post.starts_at)}</span>
-            <span className="block text-sm text-muted">{fullDateTime(post.starts_at)}</span>
+            <span className="font-medium">{planTime(post.starts_at, post.time_kind)}</span>
+            {post.time_kind === "flexible" ? (
+              <span className="block text-sm text-muted">Open until {fullDateTime(post.ends_at)}</span>
+            ) : (
+              <span className="block text-sm text-muted">{fullDateTime(post.starts_at)}</span>
+            )}
           </dd>
         </div>
         <div className="flex gap-3 px-4 py-3">
