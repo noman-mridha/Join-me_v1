@@ -11,15 +11,18 @@ export async function reportUser(_prev: SafetyState, formData: FormData): Promis
   const parsed = reportSchema.safeParse({
     reportedUserId: formData.get("reportedUserId"),
     conversationId: formData.get("conversationId") || undefined,
+    postId: formData.get("postId") || undefined,
     reason: formData.get("reason"),
     details: formData.get("details") || undefined,
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { supabase, userId } = await getMe();
+  if (parsed.data.reportedUserId === userId) return { error: "You can't report yourself." };
   const { error } = await supabase.from("reports").insert({
     reporter_id: userId,
     reported_user_id: parsed.data.reportedUserId,
     conversation_id: parsed.data.conversationId ?? null,
+    post_id: parsed.data.postId ?? null,
     reason: parsed.data.reason,
     details: parsed.data.details ?? null,
   });
@@ -38,7 +41,8 @@ export async function blockUser(formData: FormData): Promise<void> {
     );
   }
   revalidatePath("/", "layout");
-  redirect("/chats");
+  // Only these two places; never a free-form address.
+  redirect(formData.get("next") === "/" ? "/" : "/chats");
 }
 
 export async function unblockUser(formData: FormData): Promise<void> {

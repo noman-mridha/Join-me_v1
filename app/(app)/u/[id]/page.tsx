@@ -10,7 +10,7 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
   const { supabase, userId } = await getMe();
   if (id === userId) redirect("/me");
   const valid = /^[0-9a-f-]{36}$/i.test(id);
-  const view = valid ? await ProfileView({ supabase, userId: id }) : null;
+  const view = valid ? await ProfileView({ supabase, userId: id, showSafety: true }) : null;
   return (
     view ?? (
       <>

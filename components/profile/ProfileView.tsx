@@ -1,11 +1,21 @@
 import { Avatar } from "@/components/ui/Avatar";
+import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { friendlyDay } from "@/lib/time";
 import type { createClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 /** Photo, first name, Verified tag, area, bio, interests, hobbies, hosted count and history. Never email or full name. */
-export async function ProfileView({ supabase, userId }: { supabase: Client; userId: string }) {
+export async function ProfileView({
+  supabase,
+  userId,
+  showSafety = false,
+}: {
+  supabase: Client;
+  userId: string;
+  /** Show Report and Block (someone else's profile). */
+  showSafety?: boolean;
+}) {
   const [{ data: profile }, { data: interests }, { data: hosted }, { data: history }] = await Promise.all([
     supabase
       .from("profiles")
@@ -27,7 +37,7 @@ export async function ProfileView({ supabase, userId }: { supabase: Client; user
     <div className="space-y-5">
       <div className="flex items-center gap-4">
         <Avatar url={profile.avatar_url} name={profile.first_name} size={80} />
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold">
             {profile.first_name}
             {profile.is_verified && <span className="ml-2 align-middle text-sm font-medium text-accent">✓ Verified</span>}
@@ -37,6 +47,9 @@ export async function ProfileView({ supabase, userId }: { supabase: Client; user
             <span className="font-semibold">{hosted ?? 0}</span> {hosted === 1 ? "meetup" : "meetups"} hosted
           </p>
         </div>
+        {showSafety && (
+          <SafetyMenu member={{ id: userId, first_name: profile.first_name }} label="Profile options" />
+        )}
       </div>
 
       {profile.bio && <p className="whitespace-pre-wrap">{profile.bio}</p>}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
+import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { friendlyTime } from "@/lib/time";
 
 export type FeedPost = {
@@ -58,6 +59,13 @@ export function PostCard({
             <span className="text-muted"> · {post.joined_count} joined</span>
           </p>
         </div>
+        {!guest && !mine && post.host_id && (
+          <SafetyMenu
+            member={{ id: post.host_id, first_name: post.host_first_name ?? null }}
+            postId={post.id}
+            label="Plan options"
+          />
+        )}
       </div>
       <div className="mt-4">
         {guest ? (
