@@ -35,7 +35,7 @@ export function FilterRow({ categories, c, m }: { categories: Category[]; c?: st
         {(
           [
             [undefined, "Both"],
-            ["offline", "Offline"],
+            ["offline", "In person"],
             ["online", "Online"],
           ] as const
         ).map(([value, label]) => (

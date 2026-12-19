@@ -7,6 +7,7 @@ import { HostPrompt } from "@/components/feed/HostPrompt";
 import { PostCard } from "@/components/feed/PostCard";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
 import { getFeedAreaId, getMe, getViewer } from "@/lib/me";
+import { socialLines } from "@/lib/social";
 import { isoDaysAgo } from "@/lib/time";
 
 type Search = { c?: string; m?: string };
@@ -28,7 +29,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
       .select("verb, people_count, category_id, area_id")
       .gte("happened_at", weekAgo)
       .order("happened_at", { ascending: false })
-      .limit(10),
+      .limit(12),
     supabase
       .from("posts")
       .select("id, category_id")
@@ -56,14 +57,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const chatFor = new Map((chats ?? []).map((x) => [x.post_id, x.id]));
 
   const catName = new Map((categories ?? []).map((x) => [x.id, x]));
-  const areaName = new Map((areas ?? []).map((x) => [x.id, x.name]));
-  const lines = (events ?? []).map((e) => {
-    const cat = catName.get(e.category_id);
-    const where = e.area_id ? ` in ${areaName.get(e.area_id)}` : " online";
-    return e.verb === "met"
-      ? `${e.people_count} people just met for ${cat?.name.toLowerCase()}${where}`
-      : `${e.people_count} people planned to ${cat?.quiet_phrase}${where}`;
-  });
+  const lines = socialLines(events ?? [], categories ?? []);
   const promptCat = prompt ? catName.get(prompt.category_id) : undefined;
 
   return (
@@ -103,7 +97,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
       .select("verb, people_count, category_id, area_id")
       .gte("happened_at", isoDaysAgo(7))
       .order("happened_at", { ascending: false })
-      .limit(10),
+      .limit(12),
   ]);
   const category = categories?.find((x) => x.slug === c);
   const { data: posts } = await supabase.rpc("get_public_feed", {
@@ -111,15 +105,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
     p_category_id: category?.id,
     p_mode: mode,
   });
-  const catName = new Map((categories ?? []).map((x) => [x.id, x]));
-  const areaName = new Map((areas ?? []).map((x) => [x.id, x.name]));
-  const lines = (events ?? []).map((e) => {
-    const cat = catName.get(e.category_id);
-    const where = e.area_id ? ` in ${areaName.get(e.area_id)}` : " online";
-    return e.verb === "met"
-      ? `${e.people_count} people just met for ${cat?.name.toLowerCase()}${where}`
-      : `${e.people_count} people planned to ${cat?.quiet_phrase}${where}`;
-  });
+  const lines = socialLines(events ?? [], categories ?? []);
 
   return (
     <div className="space-y-4">

@@ -11,4 +11,5 @@ These rules are permanent. Read PLAN.md fully before any work; it is the source 
 - Never use the Supabase secret / service_role key anywhere in the code.
 - Never show full names, addresses or locations. Only first name and area.
 - All times are shown in Asia/Dhaka.
+- All text inside the app is plain, simple standard English that people of every age understand: short everyday words, no jargon or heavy words. (The owner may talk in Bangla; the app stays in simple English.)
 - Commit after each working step.

@@ -50,7 +50,7 @@ export function EditProfileForm({ profile, interests, areas, categories }: Props
         </div>
       </fieldset>
       <div className="space-y-1">
-        <label htmlFor="hobbies" className="text-sm font-medium">Hobbies (optional, separated by commas)</label>
+        <label htmlFor="hobbies" className="text-sm font-medium">Hobbies (optional, put a comma between each)</label>
         <input id="hobbies" name="hobbies" defaultValue={profile.hobbies.join(", ")} placeholder="photography, football, cooking" className={field} />
       </div>
       <FormError message={state.error} />

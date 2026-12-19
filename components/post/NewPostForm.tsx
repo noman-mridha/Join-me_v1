@@ -118,7 +118,7 @@ export function NewPostForm({ categories, areas, myArea, tonightOpen, minLocal }
               </option>
             ))}
           </select>
-          <p className="text-sm text-muted">Agree the exact public spot in the chat.</p>
+          <p className="text-sm text-muted">Choose the exact public place in the chat.</p>
         </div>
       )}
 

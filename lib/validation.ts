@@ -29,7 +29,7 @@ export const onboardingSchema = z.object({
   areaId: z.coerce.number().int().positive("Please pick your area."),
   interests: z.array(z.coerce.number().int().positive()).min(1, "Pick at least one interest."),
   adult: z.literal("on", { error: "You need to be 18 or older to use Join Me." }),
-  pledge: z.literal("on", { error: "Please agree to the safety pledge." }),
+  pledge: z.literal("on", { error: "Please tick the safety promise." }),
 });
 
 /** First error message from a failed zod parse, as a plain sentence. */
@@ -59,7 +59,7 @@ export const postSchema = z
     ),
   })
   .refine((p) => p.mode === "online" || (p.areaId ?? 0) > 0, {
-    message: "Pick an area for an offline plan.",
+    message: "Pick an area for a plan in person.",
   });
 
 export const messageSchema = z.object({
