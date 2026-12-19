@@ -158,7 +158,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         <LoginButton
           label="Join"
           reason="Log in to join this plan"
-            joinPostId={post.id}
+          joinPostId={post.id}
           className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
         />
       ) : mine ? (
@@ -190,6 +190,16 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
+
+      {!post.is_over && post.time_kind !== "flexible" && (mine || post.i_joined) && (
+        <a
+          href={`/p/${post.id}/calendar`}
+          download="join-me-plan.ics"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-card border border-line font-medium"
+        >
+          <span aria-hidden>📅</span> Add to calendar
+        </a>
+      )}
 
       {!post.is_over && post.mode === "offline" && (mine || (post.i_joined && chatId)) && (
         <TellSomeone
