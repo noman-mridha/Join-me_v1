@@ -14,7 +14,10 @@ export const metadata: Metadata = {
   title: "Join Me",
   description: "See an activity, tap Join, chat, meet in public.",
   appleWebApp: { capable: true, title: "Join Me", statusBarStyle: "default" },
-  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", type: "image/png", sizes: "192x192" }],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

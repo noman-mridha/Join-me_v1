@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LegalLinks } from "@/components/legal/LegalLinks";
+import { Logo } from "@/components/ui/Logo";
 
 /** Plain reading pages: rules, privacy, terms. Open to everyone. */
 export default function InfoLayout({ children }: { children: React.ReactNode }) {
@@ -8,7 +9,7 @@ export default function InfoLayout({ children }: { children: React.ReactNode }) 
       <header className="border-b border-line pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-2xl items-center px-4">
           <Link href="/" className="text-xl font-bold tracking-tight">
-            Join <span className="text-accent">Me</span>
+            <Logo />
           </Link>
         </div>
       </header>
