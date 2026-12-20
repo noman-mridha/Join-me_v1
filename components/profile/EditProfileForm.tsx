@@ -66,7 +66,7 @@ export function EditProfileForm({ profile, interests, areas, categories, timeZon
         <input id="hobbies" name="hobbies" defaultValue={profile.hobbies.join(", ")} placeholder="photography, football, cooking" className={field} />
       </div>
       <FormError message={state.error} />
-      {state.saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
+      {state.saved && <p role="status" className="text-sm text-green-700 dark:text-green-400">Saved.</p>}
       <SubmitButton pendingText="Saving…">Save profile</SubmitButton>
     </form>
   );

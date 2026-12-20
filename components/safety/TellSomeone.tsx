@@ -32,7 +32,7 @@ export function TellSomeone({ text, path }: { text: string; path?: string | null
       </div>
       <a
         href="tel:999"
-        className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-card border border-red-300 bg-red-50 px-3 text-sm font-semibold text-red-800"
+        className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-card border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-3 text-sm font-semibold text-red-800 dark:text-red-300"
       >
         <span aria-hidden>📞</span> In danger? Call 999
       </a>

@@ -103,7 +103,7 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
                 {m.body}
               </p>
               {caution && (
-                <p role="note" className="mt-1 max-w-[80%] rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <p role="note" className="mt-1 max-w-[80%] rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">
                   ⚠️ {caution}
                 </p>
               )}
@@ -131,7 +131,7 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
               ))}
             </div>
             {check && (
-              <div role="alertdialog" aria-label="Check your message" className="mb-2 rounded-card border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <div role="alertdialog" aria-label="Check your message" className="mb-2 rounded-card border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 text-sm text-amber-900 dark:text-amber-200">
                 <p>{check.warning}</p>
                 <div className="mt-2 flex gap-2">
                   <button
@@ -186,7 +186,7 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
               </button>
             </form>
             {error && (
-              <p role="alert" className="pt-1 text-sm text-red-700">
+              <p role="alert" className="pt-1 text-sm text-red-700 dark:text-red-300">
                 {error}
               </p>
             )}

@@ -16,7 +16,7 @@ export function CancelPlan({ postId, joined }: { postId: string; joined: number 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-11 w-full rounded-card px-4 text-sm font-medium text-red-700 underline-offset-2 hover:underline"
+        className="min-h-11 w-full rounded-card px-4 text-sm font-medium text-red-700 dark:text-red-300 underline-offset-2 hover:underline"
       >
         Cancel plan
       </button>

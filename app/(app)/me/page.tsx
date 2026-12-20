@@ -54,12 +54,12 @@ async function Me() {
           {(phoneOk || PHONE_LOGIN) && (
             <div>
               <p className="text-sm font-medium">Phone number</p>
-              {phoneOk ? <p className="text-sm text-green-700">Verified ✓</p> : <VerifyContact kind="phone" />}
+              {phoneOk ? <p className="text-sm text-green-700 dark:text-green-400">Verified ✓</p> : <VerifyContact kind="phone" />}
             </div>
           )}
           <div>
             <p className="text-sm font-medium">Email</p>
-            {emailOk ? <p className="text-sm text-green-700">Verified ✓</p> : <VerifyContact kind="email" />}
+            {emailOk ? <p className="text-sm text-green-700 dark:text-green-400">Verified ✓</p> : <VerifyContact kind="email" />}
           </div>
         </div>
       </section>

@@ -26,7 +26,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // Keeps the chat composer above the phone keyboard.
   interactiveWidget: "resizes-content",
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f141b" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -67,7 +67,7 @@ export function JoinButton({ postId }: { postId: string }) {
       >
         <input type="hidden" name="postId" value={postId} />
         <SubmitButton pendingText="Joining…">Join</SubmitButton>
-        {state.error && <p className="text-center text-sm text-red-700">{state.error}</p>}
+        {state.error && <p className="text-center text-sm text-red-700 dark:text-red-300">{state.error}</p>}
       </form>
       <Sheet open={tipsOpen} onClose={() => setTipsOpen(false)} title="Before you join">
         <div className="space-y-4">

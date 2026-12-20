@@ -19,13 +19,13 @@ export function DeleteAccount() {
   const [state, action] = useActionState(deleteAccount, {} as FormState);
   if (!asking) {
     return (
-      <button type="button" onClick={() => setAsking(true)} className="min-h-11 w-full rounded-card text-red-700 underline">
+      <button type="button" onClick={() => setAsking(true)} className="min-h-11 w-full rounded-card text-red-700 dark:text-red-300 underline">
         Delete my account
       </button>
     );
   }
   return (
-    <form action={action} className="space-y-3 rounded-card border border-red-200 bg-red-50 p-4">
+    <form action={action} className="space-y-3 rounded-card border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-4">
       <p className="font-medium">Delete your account?</p>
       <p className="text-sm">
         This removes your profile, photo, plans, chats and free statuses for good. It can&apos;t be undone.

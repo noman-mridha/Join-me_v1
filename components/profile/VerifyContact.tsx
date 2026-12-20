@@ -14,7 +14,7 @@ export function VerifyContact({ kind }: { kind: VerifyKind }) {
   const [checked, confirm] = useActionState(confirmVerify.bind(null, kind), { step: "code", target: "" } as VerifyState);
   const label = kind === "email" ? "email" : "phone number";
 
-  if (checked.step === "done") return <p className="text-sm text-green-700">Your {label} is verified ✓</p>;
+  if (checked.step === "done") return <p className="text-sm text-green-700 dark:text-green-400">Your {label} is verified ✓</p>;
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-sm font-medium text-accent underline">

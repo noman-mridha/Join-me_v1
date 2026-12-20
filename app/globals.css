@@ -20,6 +20,23 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  color-scheme: light dark;
+}
+
+/* Dark mode follows the phone's own setting. Same warm blue for buttons;
+   lighter blue for blue text so it stays readable on dark grey. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f141b;
+    --color-surface: #161d27;
+    --color-ink: #e8ecf2;
+    --color-muted: #a3adbd;   /* 7:1 on surface */
+    --color-line: #2a3341;
+    --color-accent-soft: #1b2a45;
+  }
+  .text-accent {
+    color: #8aaef5;           /* 7.4:1 on surface */
+  }
 }
 
 /* A clear blue outline on whatever has keyboard focus (WCAG 2.4.7).

@@ -44,7 +44,7 @@ export function ChatMenu({ members, conversationId }: { members: Member[]; conve
                 <button type="button" onClick={() => setView({ kind: "report", member: m })} className={row}>
                   Report {m.first_name}
                 </button>
-                <button type="button" onClick={() => setView({ kind: "block", member: m })} className={`${row} text-red-700`}>
+                <button type="button" onClick={() => setView({ kind: "block", member: m })} className={`${row} text-red-700 dark:text-red-300`}>
                   Block {m.first_name}
                 </button>
               </div>

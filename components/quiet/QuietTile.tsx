@@ -74,7 +74,7 @@ export function QuietTile({ categoryId, emoji, phrase, freeFor, tap, guest = fal
       <input type="hidden" name="categoryId" value={categoryId} />
       <input type="hidden" name="freeFor" value={freeFor} />
       <TapButton emoji={emoji} phrase={phrase} />
-      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{state.error}</p>}
     </form>
   );
 }

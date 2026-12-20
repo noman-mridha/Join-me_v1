@@ -48,7 +48,7 @@ export function SafetyMenu({
             <button type="button" onClick={() => setView("report")} className={row}>
               {postId ? "Report this plan" : `Report ${name}`}
             </button>
-            <button type="button" onClick={() => setView("block")} className={`${row} text-red-700`}>
+            <button type="button" onClick={() => setView("block")} className={`${row} text-red-700 dark:text-red-300`}>
               Block {name}
             </button>
           </div>
