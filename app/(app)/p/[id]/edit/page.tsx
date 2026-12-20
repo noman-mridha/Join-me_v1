@@ -5,6 +5,7 @@ import { EditPlanForm } from "@/components/plan/EditPlanForm";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getMe } from "@/lib/me";
 import { localNow, planTime, zoneName } from "@/lib/time";
+import { FormSkeleton } from "@/components/ui/Skeleton";
 
 export const metadata: Metadata = { title: "Edit plan · Join Me", robots: { index: false } };
 
@@ -55,7 +56,7 @@ export default function EditPlanPage({ params }: PageProps<"/p/[id]/edit">) {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Edit plan</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <Edit params={params} />
       </Suspense>
     </>

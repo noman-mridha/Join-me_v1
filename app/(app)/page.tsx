@@ -12,6 +12,7 @@ import { getFeedAreaId, getMe, getViewer } from "@/lib/me";
 import { viewerTimeZone } from "@/lib/tz";
 import { socialLines } from "@/lib/social";
 import { isoDaysAgo } from "@/lib/time";
+import { FeedSkeleton } from "@/components/ui/Skeleton";
 
 type Search = { c?: string; m?: string };
 
@@ -190,7 +191,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
-    <Suspense fallback={<p className="mt-8 text-center text-muted">Loading plans…</p>}>
+    <Suspense fallback={<FeedSkeleton />}>
       <Feed searchParams={searchParams as Promise<Search>} />
     </Suspense>
   );

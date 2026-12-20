@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { respondMatch } from "@/lib/actions/quiet";
 import { getMe } from "@/lib/me";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 
 type Match = {
   id: string;
@@ -87,7 +88,7 @@ async function MatchCard({ params }: { params: Promise<{ id: string }> }) {
 
 export default function QuietMatchPage({ params }: PageProps<"/quiet/match/[id]">) {
   return (
-    <Suspense fallback={<p className="mt-8 text-center text-muted">Loading…</p>}>
+    <Suspense fallback={<ListSkeleton rows={2} />}>
       <MatchCard params={params} />
     </Suspense>
   );

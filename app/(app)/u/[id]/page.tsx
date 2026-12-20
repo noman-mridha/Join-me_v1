@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getMe } from "@/lib/me";
+import { ProfileSkeleton } from "@/components/ui/Skeleton";
 
 async function Profile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,7 +26,7 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
 
 export default function UserPage({ params }: PageProps<"/u/[id]">) {
   return (
-    <Suspense fallback={<p className="mt-8 text-center text-muted">Loading profile…</p>}>
+    <Suspense fallback={<ProfileSkeleton />}>
       <Profile params={params} />
     </Suspense>
   );

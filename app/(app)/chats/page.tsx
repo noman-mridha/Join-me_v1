@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getMe } from "@/lib/me";
 import { friendlyTime } from "@/lib/time";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 
 async function ChatList() {
   const { supabase, timeZone } = await getMe();
@@ -50,7 +51,7 @@ export default function ChatsPage() {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Chats</h1>
-      <Suspense fallback={<p className="text-muted">Loading chats…</p>}>
+      <Suspense fallback={<ListSkeleton label="Loading chats…" />}>
         <ChatList />
       </Suspense>
     </>

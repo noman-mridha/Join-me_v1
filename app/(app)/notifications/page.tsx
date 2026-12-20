@@ -5,6 +5,7 @@ import { MarkRead } from "@/components/notifications/MarkRead";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getMe } from "@/lib/me";
 import { friendlyTime } from "@/lib/time";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 
 const ICONS: Record<string, string> = {
   join: "👋",
@@ -79,7 +80,7 @@ export default function NotificationsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Notifications</h1>
       <BrowserAlerts />
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <NotificationList />
       </Suspense>
     </div>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { FreeGrid } from "@/components/quiet/FreeGrid";
 import { getMe, getViewer } from "@/lib/me";
 import { friendlyTime } from "@/lib/time";
+import { GridSkeleton } from "@/components/ui/Skeleton";
 
 /** "Until 9:40 PM today", "Until the end of today", "Until Fri 26 Dec, 8 PM". */
 function endsLabel(freeFor: string, expiresAt: string, tz: string): string {
@@ -44,7 +45,7 @@ export default function QuietPage() {
           you want to connect. Your status goes away by itself when the time ends.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<GridSkeleton />}>
         <Tiles />
       </Suspense>
     </div>

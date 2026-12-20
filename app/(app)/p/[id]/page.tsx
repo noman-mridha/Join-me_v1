@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { getViewer } from "@/lib/me";
 import { clock, fullDateTime, planTime, zoneName } from "@/lib/time";
 import { viewerTimeZone } from "@/lib/tz";
+import { PlanSkeleton } from "@/components/ui/Skeleton";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -259,7 +260,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
 
 export default function PlanPage({ params }: PageProps<"/p/[id]">) {
   return (
-    <Suspense fallback={<p className="mt-8 text-center text-muted">Loading plan…</p>}>
+    <Suspense fallback={<PlanSkeleton />}>
       <Plan params={params} />
     </Suspense>
   );

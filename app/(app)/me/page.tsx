@@ -10,6 +10,7 @@ import { VerifyContact } from "@/components/profile/VerifyContact";
 import { unblockUser } from "@/lib/actions/safety";
 import { PHONE_LOGIN } from "@/lib/env";
 import { getMe } from "@/lib/me";
+import { ProfileSkeleton } from "@/components/ui/Skeleton";
 
 async function Me() {
   const { supabase, userId, timeZone } = await getMe();
@@ -110,7 +111,7 @@ async function Me() {
 
 export default function MePage() {
   return (
-    <Suspense fallback={<p className="mt-8 text-center text-muted">Loading your profile…</p>}>
+    <Suspense fallback={<ProfileSkeleton label="Loading your profile…" />}>
       <Me />
     </Suspense>
   );

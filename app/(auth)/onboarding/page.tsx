@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { OnboardingForm } from "@/components/auth/OnboardingForm";
 import { createClient } from "@/lib/supabase/server";
+import { FormSkeleton } from "@/components/ui/Skeleton";
 
 export const metadata = { title: "About you · Join Me" };
 
@@ -19,7 +20,7 @@ export default function OnboardingPage() {
     <>
       <h1 className="mt-6 text-xl font-semibold">A little about you</h1>
       <p className="mt-1 text-muted">Others only see your first name and what you add to your profile.</p>
-      <Suspense fallback={<p className="mt-8 text-muted">Loading…</p>}>
+      <Suspense fallback={<div className="mt-8"><FormSkeleton /></div>}>
         <OnboardingData />
       </Suspense>
     </>

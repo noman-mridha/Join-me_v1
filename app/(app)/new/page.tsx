@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { NewPostForm } from "@/components/post/NewPostForm";
 import { getMe } from "@/lib/me";
 import { localNow, zoneName } from "@/lib/time";
+import { GridSkeleton } from "@/components/ui/Skeleton";
 
 async function NewPost({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
   const { c } = await searchParams;
@@ -32,7 +33,7 @@ export default function NewPostPage({ searchParams }: PageProps<"/new">) {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Start a plan</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<GridSkeleton />}>
         <NewPost searchParams={searchParams} />
       </Suspense>
     </>
