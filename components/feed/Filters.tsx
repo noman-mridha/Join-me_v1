@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setFeedArea } from "@/lib/actions/posts";
 import { Sheet } from "@/components/ui/Sheet";
+import { Icon } from "@/components/ui/Icon";
 
 type Category = { slug: string; name: string; emoji: string | null };
 type Mode = "online" | "offline" | undefined;
@@ -102,7 +103,7 @@ export function Filters({
           aria-haspopup="dialog"
           className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium"
         >
-          <span aria-hidden>⚙️</span>
+          <Icon name="filters" size={18} />
           Filters
           {active > 0 && (
             <span className="flex size-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-ink">

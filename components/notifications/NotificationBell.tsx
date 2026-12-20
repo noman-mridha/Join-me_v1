@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLoginGate } from "@/components/auth/LoginGate";
 import { createClient } from "@/lib/supabase/client";
+import { Icon } from "@/components/ui/Icon";
 
 /** Bell with the unread count. Updates live, and shows a browser notification if the user turned them on. */
 export function NotificationBell() {
@@ -69,9 +70,9 @@ export function NotificationBell() {
     <Link
       href="/notifications"
       aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
-      className="relative flex size-11 items-center justify-center rounded-full text-xl"
+      className="relative flex size-11 items-center justify-center rounded-full text-ink"
     >
-      <span aria-hidden>🔔</span>
+      <Icon name="bell" size={22} />
       {count > 0 && (
         <span className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold text-accent-ink">
           {count > 9 ? "9+" : count}

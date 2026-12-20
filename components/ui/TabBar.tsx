@@ -2,14 +2,15 @@
 
 import { MemberLink } from "@/components/auth/LoginGate";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "@/components/ui/Icon";
 
 const TABS = [
-  { href: "/", label: "Home", icon: "🏠", reason: "" },
-  { href: "/quiet", label: "I'm free", icon: "🙋", reason: "" },
-  { href: "/new", label: "Post", icon: "＋", primary: true, reason: "Log in to post a plan" },
-  { href: "/chats", label: "Chats", icon: "💬", reason: "Log in to see your chats" },
-  { href: "/me", label: "Me", icon: "🙂", reason: "Log in to see your profile" },
-] as const;
+  { href: "/", label: "Home", icon: "home", reason: "" },
+  { href: "/quiet", label: "I'm free", icon: "free", reason: "" },
+  { href: "/new", label: "Post", icon: "plus", primary: true, reason: "Log in to post a plan" },
+  { href: "/chats", label: "Chats", icon: "chat", reason: "Log in to see your chats" },
+  { href: "/me", label: "Me", icon: "user", reason: "Log in to see your profile" },
+] as const satisfies readonly { href: string; label: string; icon: IconName; reason: string; primary?: boolean }[];
 
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
@@ -32,13 +33,11 @@ function Tabs({ pathname }: { pathname: string | null }) {
               }`}
             >
               {"primary" in tab ? (
-                <span className="flex size-10 items-center justify-center rounded-full bg-accent text-xl text-accent-ink shadow-sm">
-                  {tab.icon}
+                <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-ink shadow-sm">
+                  <Icon name={tab.icon} size={22} />
                 </span>
               ) : (
-                <span aria-hidden className="text-xl leading-none">
-                  {tab.icon}
-                </span>
+                <Icon name={tab.icon} size={22} />
               )}
               <span>{tab.label}</span>
             </MemberLink>
@@ -64,9 +63,7 @@ function Side({ pathname }: { pathname: string | null }) {
                 aria-current={active ? "page" : undefined}
                 className="flex min-h-12 items-center justify-center gap-2 rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
               >
-                <span aria-hidden className="text-lg leading-none">
-                  {tab.icon}
-                </span>
+                <Icon name={tab.icon} size={20} />
                 Post a plan
               </MemberLink>
             </li>
@@ -82,9 +79,7 @@ function Side({ pathname }: { pathname: string | null }) {
                 active ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-accent-soft/60"
               }`}
             >
-              <span aria-hidden className="text-xl leading-none">
-                {tab.icon}
-              </span>
+              <Icon name={tab.icon} size={22} />
               {tab.label}
             </MemberLink>
           </li>
