@@ -3,6 +3,7 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { planTime } from "@/lib/time";
+import { Avatar } from "@/components/ui/Avatar";
 
 export type FeedPost = {
   id: string;
@@ -15,6 +16,7 @@ export type FeedPost = {
   time_kind?: string | null;
   host_id?: string;
   host_first_name?: string | null;
+  host_avatar_url?: string | null;
   host_is_verified?: boolean;
   joined_count: number;
   i_joined?: boolean;
@@ -54,7 +56,8 @@ export function PostCard({
             ) : mine ? (
               "Your plan"
             ) : (
-              <Link href={`/u/${post.host_id}`} className="underline-offset-2 hover:underline">
+              <Link href={`/u/${post.host_id}`} className="inline-flex items-center gap-1.5 align-middle underline-offset-2 hover:underline">
+                <Avatar url={post.host_avatar_url ?? null} name={post.host_first_name ?? null} size={24} />
                 {post.host_first_name}
                 {post.host_is_verified && <span className="ml-1 text-accent">✓ Verified</span>}
               </Link>
