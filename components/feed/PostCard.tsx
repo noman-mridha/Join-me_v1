@@ -22,6 +22,8 @@ export type FeedPost = {
   joined_count: number;
   i_joined?: boolean;
   game_name?: string | null;
+  needs_approval?: boolean;
+  is_full?: boolean;
 };
 
 /** Leads with the activity, not a face. */
@@ -110,8 +112,12 @@ export function PostCard({
           >
             Open chat
           </Link>
+        ) : post.is_full ? (
+          <Link href={`/p/${post.id}`} className="flex min-h-12 items-center justify-center rounded-card border border-line font-medium">
+            Full · See waiting list
+          </Link>
         ) : (
-          <JoinButton postId={post.id} />
+          <JoinButton postId={post.id} label={post.needs_approval ? "Ask to join" : "Join"} />
         )}
       </div>
     </article>

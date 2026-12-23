@@ -19,12 +19,13 @@ type Props = {
   minLocal: string;
   zone: string;
   joined: number;
+  needsApproval: boolean;
 };
 
 const field = "min-h-12 w-full rounded-card border border-line bg-surface px-4 text-base outline-none focus:border-accent";
 const pill = "flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-accent";
 
-export function EditPlanForm({ postId, title, mode, areaId, areas, currentTime, minLocal, zone, joined }: Props) {
+export function EditPlanForm({ postId, title, mode, areaId, areas, currentTime, minLocal, zone, joined, needsApproval }: Props) {
   const [state, action] = useActionState(updatePost, {} as FormState);
   const [when, setWhen] = useState<"keep" | "now" | "custom" | "flexible">("keep");
   const times = [
@@ -84,6 +85,16 @@ export function EditPlanForm({ postId, title, mode, areaId, areas, currentTime, 
           </>
         )}
       </fieldset>
+
+      <label className="flex min-h-11 items-start gap-3">
+        <input type="checkbox" name="needsApproval" defaultChecked={needsApproval} className="mt-1 size-5 shrink-0 accent-accent" />
+        <span>
+          <span className="block font-medium">Let me approve each person</span>
+          <span className="block text-sm text-muted">
+            People ask to join, and get into the chat only after you accept them. If you turn this off, anyone waiting for an answer can join straight away.
+          </span>
+        </span>
+      </label>
 
       {joined > 0 && (
         <p className="rounded-card bg-accent-soft p-3 text-sm">

@@ -76,7 +76,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   const { data: approval } = await viewer.supabase.from("posts").select("needs_approval").eq("id", post.id).maybeSingle();
   const needsApproval = approval?.needs_approval ?? false;
   let myRequest: string | null = null;
-  if (me && !mine && needsApproval && !post.i_joined) {
+  if (me && !mine && !post.i_joined) {
     const { data } = await viewer.supabase
       .from("join_requests")
       .select("status")

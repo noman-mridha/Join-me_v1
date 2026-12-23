@@ -17,7 +17,7 @@ async function Edit({ params }: { params: Promise<{ id: string }> }) {
     ? await Promise.all([
         supabase
           .from("posts")
-          .select("id, host_id, title, mode, area_id, starts_at, ends_at, time_kind, status")
+          .select("id, host_id, title, mode, area_id, starts_at, ends_at, time_kind, status, needs_approval")
           .eq("id", id)
           .maybeSingle(),
         supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
@@ -48,6 +48,7 @@ async function Edit({ params }: { params: Promise<{ id: string }> }) {
       minLocal={localNow(timeZone)}
       zone={zoneName(timeZone)}
       joined={count ?? 0}
+      needsApproval={post.needs_approval}
     />
   );
 }

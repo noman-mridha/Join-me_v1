@@ -94,6 +94,16 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
     ? await supabase.from("conversations").select("id, post_id").eq("join_user_id", userId).in("post_id", joinedIds)
     : { data: [] };
   const chatFor = new Map((chats ?? []).map((x) => [x.post_id, x.id]));
+  // Which plans need the host's approval, and which are full, so each card shows the right button.
+  const openIds = (posts ?? []).filter((p) => !p.i_joined && p.host_id !== userId).map((p) => p.id);
+  const { data: rules } = openIds.length
+    ? await supabase.from("posts").select("id, needs_approval, max_people").in("id", openIds)
+    : { data: [] };
+  const ruleFor = new Map((rules ?? []).map((r) => [r.id, r]));
+  const cards = (posts ?? []).map((p) => {
+    const r = ruleFor.get(p.id);
+    return { ...p, needs_approval: r?.needs_approval ?? false, is_full: r?.max_people ? p.joined_count + 1 >= r.max_people : false };
+  });
 
   const catName = new Map((categories ?? []).map((x) => [x.id, x]));
   const lines = socialLines(events ?? [], categories ?? []);
@@ -114,7 +124,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
         all={all}
       />
       {posts && posts.length > 0 ? (
-        posts.map((p) => <PostCard key={p.id} post={p} me={userId} chatId={chatFor.get(p.id)} tz={timeZone} />)
+        cards.map((p) => <PostCard key={p.id} post={p} me={userId} chatId={chatFor.get(p.id)} tz={timeZone} />)
       ) : (
         <div className="rounded-card border border-line bg-surface p-6 text-center">
           <p className="font-medium">{emptyText(category?.name)}</p>

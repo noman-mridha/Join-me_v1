@@ -927,6 +927,7 @@ export type Database = {
       answer_join_request: { Args: { p_accept: boolean; p_post_id: string; p_user_id: string }; Returns: string | null };
       cancel_join_request: { Args: { p_post_id: string }; Returns: undefined };
       join_waitlist: { Args: { p_post_id: string }; Returns: undefined };
+      set_post_approval: { Args: { p_on: boolean; p_post_id: string }; Returns: undefined };
       leave_waitlist: { Args: { p_post_id: string }; Returns: undefined };
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
