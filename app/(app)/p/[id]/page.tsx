@@ -124,7 +124,11 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           {post.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted">{post.category_name}</p>
+          <p className="text-sm text-muted">
+            <Link href={`/a/${post.category_slug}`} className="underline underline-offset-2">
+              {post.category_name}
+            </Link>
+          </p>
           <h1 className="text-2xl font-semibold leading-snug">{post.title}</h1>
         </div>
         {me && !mine && post.host_id && (

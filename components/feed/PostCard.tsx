@@ -10,6 +10,7 @@ export type FeedPost = {
   title: string;
   emoji: string | null;
   category_name: string;
+  category_slug?: string;
   mode: "online" | "offline";
   area_name: string | null;
   starts_at: string;
@@ -41,9 +42,15 @@ export function PostCard({
   return (
     <article className="rounded-card border border-line bg-surface p-4 shadow-sm">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="text-3xl leading-none">
-          {post.emoji}
-        </span>
+        {post.category_slug ? (
+          <Link href={`/a/${post.category_slug}`} aria-label={`More ${post.category_name} plans`} className="text-3xl leading-none">
+            <span aria-hidden>{post.emoji}</span>
+          </Link>
+        ) : (
+          <span aria-hidden className="text-3xl leading-none">
+            {post.emoji}
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold leading-snug">
             <Link href={`/p/${post.id}`} className="underline-offset-2 hover:underline">
@@ -52,7 +59,13 @@ export function PostCard({
           </h2>
           <p className="mt-1 text-sm text-muted">
             {guest ? (
-              post.category_name
+              post.category_slug ? (
+                <Link href={`/a/${post.category_slug}`} className="underline-offset-2 hover:underline">
+                  {post.category_name}
+                </Link>
+              ) : (
+                post.category_name
+              )
             ) : mine ? (
               "Your plan"
             ) : (

@@ -4,6 +4,7 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { Filters } from "@/components/feed/Filters";
 import { HostPrompt } from "@/components/feed/HostPrompt";
 import { HowItWorks, SafetyPromises } from "@/components/feed/HowItWorks";
+import { BrowseActivities } from "@/components/feed/BrowseActivities";
 import { PostCard } from "@/components/feed/PostCard";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SocialProofStrip } from "@/components/feed/SocialProofStrip";
@@ -183,6 +184,7 @@ async function GuestFeed({ c, mode }: { c?: string; mode?: "online" | "offline" 
           />
         </div>
       )}
+      <BrowseActivities categories={categories ?? []} />
       <SafetyPromises />
       <LegalLinks className="pt-4" />
     </div>
