@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { TimeZoneCookie } from "@/components/time/TimeZoneCookie";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full font-sans">
         <TimeZoneCookie />
         {children}
+        <Analytics />
       </body>
     </html>
   );
