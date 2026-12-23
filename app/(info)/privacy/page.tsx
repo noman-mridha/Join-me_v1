@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-sm text-muted">Last updated: 19 December 2026</p>
+      <p className="text-sm text-muted">Last updated: 23 December 2026</p>
       <p>This page explains, in plain words, what Join Me keeps about you, why, and what you can do about it.</p>
 
       <h2>What we keep</h2>
@@ -21,6 +21,10 @@ export default function PrivacyPage() {
         <li>Your &quot;I&apos;m free&quot; statuses, reports you send, and people you block.</li>
         <li>Feedback you send from the Me page. Only the Join Me team reads it.</li>
         <li>When you agreed to these rules, and basic notices we send you inside the app.</li>
+        <li>
+          Visit counts: which pages are opened and how often, using Vercel Web Analytics. It stores no names, emails
+          or cookies, so we can&apos;t tell who visited.
+        </li>
       </ul>
 
       <h2>Who can see what</h2>
