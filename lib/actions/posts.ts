@@ -110,7 +110,7 @@ export async function cancelPost(_prev: FormState, formData: FormData): Promise<
   redirect(`/p/${postId}`);
 }
 
-/** Change your plan's title, time, area or whether you approve people. Everyone who joined is told of changes. */
+/** Change your plan's title, time, area, size or whether you approve people. Everyone who joined is told of changes. */
 export async function updatePost(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = editPostSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -148,6 +148,8 @@ export async function updatePost(_prev: FormState, formData: FormData): Promise<
     p_on: formData.get("needsApproval") === "on",
   });
   if (approvalError) return { error: friendly(approvalError, "We couldn't save your changes. Please try again.") };
+  const { error: sizeError } = await supabase.rpc("set_post_size", { p_post_id: p.postId, p_max: p.maxPeople ?? null });
+  if (sizeError) return { error: friendly(sizeError, "We couldn't save your changes. Please try again.") };
   revalidatePath("/");
   redirect(`/p/${p.postId}`);
 }

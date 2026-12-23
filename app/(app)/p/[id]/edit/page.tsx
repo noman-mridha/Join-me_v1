@@ -13,17 +13,18 @@ async function Edit({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, userId, timeZone } = await getMe();
   const valid = /^[0-9a-f-]{36}$/i.test(id);
-  const [{ data: post }, { data: areas }, { count }] = valid
+  const [{ data: post }, { data: areas }, { count }, { count: waiting }] = valid
     ? await Promise.all([
         supabase
           .from("posts")
-          .select("id, host_id, title, mode, area_id, starts_at, ends_at, time_kind, status, needs_approval")
+          .select("id, host_id, title, mode, area_id, starts_at, ends_at, time_kind, status, needs_approval, max_people")
           .eq("id", id)
           .maybeSingle(),
         supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
         supabase.from("post_joins").select("user_id", { count: "exact", head: true }).eq("post_id", id).neq("status", "left"),
+        supabase.from("waitlist").select("user_id", { count: "exact", head: true }).eq("post_id", id),
       ])
-    : [{ data: null }, { data: [] }, { count: 0 }];
+    : [{ data: null }, { data: [] }, { count: 0 }, { count: 0 }];
 
   const open = post && post.host_id === userId && post.status === "active" && new Date(post.ends_at) > new Date();
   if (!post || !open) {
@@ -49,6 +50,8 @@ async function Edit({ params }: { params: Promise<{ id: string }> }) {
       zone={zoneName(timeZone)}
       joined={count ?? 0}
       needsApproval={post.needs_approval}
+      maxPeople={post.max_people}
+      waiting={waiting ?? 0}
     />
   );
 }

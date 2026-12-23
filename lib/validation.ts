@@ -108,4 +108,7 @@ export const editPostSchema = z.object({
   areaId: optionalNumber,
   when: z.enum(["keep", "now", "custom", "flexible"], { error: "Pick when." }),
   custom: z.string().optional(),
+  maxPeople: optionalNumber.pipe(
+    z.number().int().min(2, "Max people must be at least 2.").max(20, "Max people can be up to 20.").optional(),
+  ),
 });
