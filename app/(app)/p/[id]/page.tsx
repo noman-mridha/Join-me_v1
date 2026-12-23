@@ -6,7 +6,8 @@ import { JoinButton } from "@/components/feed/JoinButton";
 import { CancelPlan } from "@/components/plan/CancelPlan";
 import { LeavePlan } from "@/components/plan/LeavePlan";
 import { WhoJoined, type Joiner, type Request } from "@/components/plan/WhoJoined";
-import { cancelJoinRequest } from "@/lib/actions/posts";
+import { cancelJoinRequest, leaveWaitlist } from "@/lib/actions/posts";
+import { WaitlistButton } from "@/components/plan/WaitlistButton";
 import { TellSomeone } from "@/components/safety/TellSomeone";
 import { tellSomeoneText } from "@/lib/tell-someone";
 import { ShareButton } from "@/components/plan/ShareButton";
@@ -144,6 +145,25 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       ? `${post.joined_count} joined`
       : `${post.joined_count} joined · ${left === 0 ? "no spots left" : `${left} ${left === 1 ? "spot" : "spots"} left`}`;
   const full = left === 0;
+  // A full plan has a waiting list: you see your own place, the host sees how many wait.
+  let onWaitlist = false;
+  let waiting = 0;
+  if (me && !mine && full && !post.i_joined) {
+    const { data } = await viewer.supabase
+      .from("waitlist")
+      .select("user_id")
+      .eq("post_id", post.id)
+      .eq("user_id", me)
+      .maybeSingle();
+    onWaitlist = Boolean(data);
+  }
+  if (mine) {
+    const { count } = await viewer.supabase
+      .from("waitlist")
+      .select("user_id", { count: "exact", head: true })
+      .eq("post_id", post.id);
+    waiting = count ?? 0;
+  }
 
   return (
     <article className="space-y-5">
@@ -249,8 +269,19 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           </Link>
           <LeavePlan postId={post.id} back={`/p/${post.id}`} />
         </div>
-      ) : full ? (
-        <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is full.</p>
+      ) : myRequest !== "pending" && myRequest !== "declined" && full ? (
+        onWaitlist ? (
+          <div className="space-y-1 rounded-card bg-accent-soft p-4 text-center">
+            <p className="font-medium">You&apos;re on the waiting list</p>
+            <p className="text-sm">If a spot opens, you&apos;ll get a notice.</p>
+            <form action={leaveWaitlist}>
+              <input type="hidden" name="postId" value={post.id} />
+              <button className="min-h-11 px-3 text-sm text-muted underline underline-offset-2">Leave the waiting list</button>
+            </form>
+          </div>
+        ) : (
+          <WaitlistButton postId={post.id} />
+        )
       ) : (
         myRequest === "pending" ? (
           <div className="space-y-1 rounded-card bg-accent-soft p-4 text-center">
@@ -266,6 +297,12 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         ) : (
           <JoinButton postId={post.id} label={needsApproval ? "Ask to join" : "Join"} />
         )
+      )}
+
+      {mine && waiting > 0 && !post.is_over && (
+        <p className="rounded-card bg-accent-soft p-4 text-sm">
+          {waiting === 1 ? "1 person is" : `${waiting} people are`} on the waiting list. If someone leaves, the first one gets the spot.
+        </p>
       )}
 
       {mine && <WhoJoined joiners={joiners} requests={requests} postId={post.id} />}

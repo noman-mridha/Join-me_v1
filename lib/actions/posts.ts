@@ -158,6 +158,24 @@ export async function answerJoinRequest(formData: FormData) {
 }
 
 /** Take back your own request to join. */
+export type WaitlistState = { error?: string };
+
+export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Promise<WaitlistState> {
+  const postId = String(formData.get("postId") ?? "");
+  const { supabase } = await getMe();
+  const { error } = await supabase.rpc("join_waitlist", { p_post_id: postId });
+  if (error) return { error: friendly(error, "Couldn't add you to the waiting list. Please try again.") };
+  revalidatePath(`/p/${postId}`);
+  return {};
+}
+
+export async function leaveWaitlist(formData: FormData) {
+  const postId = String(formData.get("postId") ?? "");
+  const { supabase } = await getMe();
+  await supabase.rpc("leave_waitlist", { p_post_id: postId });
+  revalidatePath(`/p/${postId}`);
+}
+
 export async function cancelJoinRequest(formData: FormData) {
   const postId = String(formData.get("postId") ?? "");
   const { supabase } = await getMe();

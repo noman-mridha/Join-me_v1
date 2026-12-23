@@ -19,6 +19,7 @@ const ICONS: Record<string, string> = {
   join_request: "🙋",
   join_accepted: "✅",
   join_declined: "🌙",
+  waitlist_in: "🎟️",
 };
 
 /** Only links inside the app, never anywhere else. */

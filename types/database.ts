@@ -244,6 +244,13 @@ export type Database = {
         Update: { answered_at?: string | null; created_at?: string; post_id?: string; status?: string; user_id?: string };
         Relationships: [];
       };
+      waitlist: {
+        Row: { created_at: string; post_id: string; user_id: string };
+        ComputedFields: never;
+        Insert: { created_at?: string; post_id: string; user_id: string };
+        Update: { created_at?: string; post_id?: string; user_id?: string };
+        Relationships: [];
+      };
       feedback: {
         Row: {
           body: string;
@@ -919,6 +926,8 @@ export type Database = {
       join_post: { Args: { p_post_id: string }; Returns: string | null };
       answer_join_request: { Args: { p_accept: boolean; p_post_id: string; p_user_id: string }; Returns: string | null };
       cancel_join_request: { Args: { p_post_id: string }; Returns: undefined };
+      join_waitlist: { Args: { p_post_id: string }; Returns: undefined };
+      leave_waitlist: { Args: { p_post_id: string }; Returns: undefined };
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
       quiet_tap: { Args: { p_category_id: number; p_free_for: string; p_time_zone?: string }; Returns: Json };
