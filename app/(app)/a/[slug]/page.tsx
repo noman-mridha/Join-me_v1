@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LoginButton } from "@/components/auth/LoginGate";
 import { PostCard } from "@/components/feed/PostCard";
+import { ShareButton } from "@/components/plan/ShareButton";
 import { FeedSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { publicDb } from "@/lib/public-db";
@@ -92,6 +93,12 @@ async function Activity({ params }: { params: Promise<{ slug: string }> }) {
           className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink"
         />
       )}
+      <ShareButton
+        title={cat.name}
+        path={`/a/${cat.slug}`}
+        text={`Find people to ${cat.quiet_phrase} on Join Me`}
+        label="Share this page"
+      />
       <Link href={`/?c=${cat.slug}`} className="block text-center text-sm text-accent underline">
         See {cat.name.toLowerCase()} plans on Home
       </Link>
