@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import { TimeZoneCookie } from "@/components/time/TimeZoneCookie";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 // Bangla-capable font so Bangla names render correctly.
 const hind = Hind_Siliguri({
@@ -11,6 +12,7 @@ const hind = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Join Me",
   description: "See an activity, tap Join, chat, meet in public.",
   appleWebApp: { capable: true, title: "Join Me", statusBarStyle: "default" },
