@@ -237,6 +237,13 @@ export type Database = {
           },
         ];
       };
+      join_requests: {
+        Row: { answered_at: string | null; created_at: string; post_id: string; status: string; user_id: string };
+        ComputedFields: never;
+        Insert: { answered_at?: string | null; created_at?: string; post_id: string; status?: string; user_id: string };
+        Update: { answered_at?: string | null; created_at?: string; post_id?: string; status?: string; user_id?: string };
+        Relationships: [];
+      };
       feedback: {
         Row: {
           body: string;
@@ -384,6 +391,7 @@ export type Database = {
       posts: {
         Row: {
           game_name: string | null;
+          needs_approval: boolean;
           area_id: number | null;
           category_id: number;
           created_at: string;
@@ -402,6 +410,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           game_name?: string | null;
+          needs_approval?: boolean;
           area_id?: number | null;
           category_id: number;
           created_at?: string;
@@ -419,6 +428,7 @@ export type Database = {
         };
         Update: {
           game_name?: string | null;
+          needs_approval?: boolean;
           area_id?: number | null;
           category_id?: number;
           created_at?: string;
@@ -906,7 +916,9 @@ export type Database = {
       get_quiet_match: { Args: { p_match_id: string }; Returns: Json };
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean };
       is_conversation_member: { Args: { c: string }; Returns: boolean };
-      join_post: { Args: { p_post_id: string }; Returns: string };
+      join_post: { Args: { p_post_id: string }; Returns: string | null };
+      answer_join_request: { Args: { p_accept: boolean; p_post_id: string; p_user_id: string }; Returns: string | null };
+      cancel_join_request: { Args: { p_post_id: string }; Returns: undefined };
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
       quiet_tap: { Args: { p_category_id: number; p_free_for: string; p_time_zone?: string }; Returns: Json };

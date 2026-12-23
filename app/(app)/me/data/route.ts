@@ -11,7 +11,7 @@ export async function GET() {
   const userId = claims?.claims.sub;
   if (!userId) return NextResponse.json({ error: "Please log in first." }, { status: 401 });
 
-  const [{ data: auth }, profile, interests, posts, joins, messages, taps, reports, blocks, notifications] =
+  const [{ data: auth }, profile, interests, posts, joins, messages, taps, reports, blocks, notifications, requests] =
     await Promise.all([
       supabase.auth.getUser(),
       supabase
@@ -22,7 +22,7 @@ export async function GET() {
       supabase.from("profile_interests").select("categories(name)").eq("profile_id", userId),
       supabase
         .from("posts")
-        .select("id, title, mode, game_name, starts_at, ends_at, time_kind, max_people, status, meetup_happened, created_at, categories(name), areas(name)")
+        .select("id, title, mode, game_name, starts_at, ends_at, time_kind, max_people, needs_approval, status, meetup_happened, created_at, categories(name), areas(name)")
         .eq("host_id", userId)
         .order("created_at", { ascending: false }),
       supabase.from("post_joins").select("post_id, status, created_at").eq("user_id", userId),
@@ -39,6 +39,7 @@ export async function GET() {
         .select("kind, title, body, read_at, created_at")
         .eq("user_id", userId)
         .order("created_at", { ascending: false }),
+      supabase.from("join_requests").select("post_id, status, created_at, answered_at").eq("user_id", userId),
     ]);
 
   const file = {
@@ -53,6 +54,7 @@ export async function GET() {
     interests: (interests.data ?? []).map((i) => i.categories?.name).filter(Boolean),
     plans_you_hosted: posts.data ?? [],
     plans_you_joined: joins.data ?? [],
+    requests_to_join: requests.data ?? [],
     messages_you_sent: messages.data ?? [],
     im_free_statuses: taps.data ?? [],
     reports_you_sent: reports.data ?? [],

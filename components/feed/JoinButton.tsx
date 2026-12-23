@@ -23,7 +23,7 @@ const TIPS = [
   { title: "Never send money or codes", text: "Nobody on Join Me needs your money, passwords or login codes." },
 ];
 
-export function JoinButton({ postId }: { postId: string }) {
+export function JoinButton({ postId, label = "Join" }: { postId: string; label?: string }) {
   const [state, action] = useActionState(joinPost, {} as JoinState);
   const form = useRef<HTMLFormElement>(null);
   const [tipsOpen, setTipsOpen] = useState(false);
@@ -66,7 +66,13 @@ export function JoinButton({ postId }: { postId: string }) {
         className="space-y-2"
       >
         <input type="hidden" name="postId" value={postId} />
-        <SubmitButton pendingText="Joining…">Join</SubmitButton>
+        {state.requested ? (
+          <p role="status" className="rounded-card bg-accent-soft p-4 text-center text-sm">
+            Request sent. You&apos;ll get a notice when the host answers.
+          </p>
+        ) : (
+          <SubmitButton pendingText={label === "Join" ? "Joining…" : "Sending…"}>{label}</SubmitButton>
+        )}
         {state.error && <p className="text-center text-sm text-red-700 dark:text-red-300">{state.error}</p>}
       </form>
       <Sheet open={tipsOpen} onClose={() => setTipsOpen(false)} title="Before you join">

@@ -175,6 +175,14 @@ export function NewPostForm({ categories, areas, myArea, minLocal, zone, initial
         <input id="maxPeople" name="maxPeople" type="number" inputMode="numeric" min={2} max={20} className={field} />
       </div>
 
+      <label className="flex min-h-11 items-start gap-3">
+        <input type="checkbox" name="needsApproval" className="mt-1 size-5 shrink-0 accent-accent" />
+        <span>
+          <span className="block font-medium">Let me approve each person</span>
+          <span className="block text-sm text-muted">People ask to join, and get into the chat only after you accept them.</span>
+        </span>
+      </label>
+
       <FormError message={state.error} />
       <SubmitButton pendingText="Posting…">Post plan</SubmitButton>
     </form>

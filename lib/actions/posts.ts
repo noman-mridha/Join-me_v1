@@ -47,6 +47,7 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
     time_kind: p.when === "custom" ? "fixed" : p.when,
     max_people: p.maxPeople ?? null,
     game_name: p.mode === "online" ? (p.gameName ?? null) : null,
+    needs_approval: p.needsApproval,
   });
   if (error) return { error: friendly(error, "We couldn't post your plan. Please try again.") };
 
@@ -54,13 +55,18 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
   redirect("/");
 }
 
-export type JoinState = { error?: string };
+export type JoinState = { error?: string; requested?: boolean };
 
 export async function joinPost(_prev: JoinState, formData: FormData): Promise<JoinState> {
   const postId = String(formData.get("postId") ?? "");
   const { supabase } = await getMe();
   const { data, error } = await supabase.rpc("join_post", { p_post_id: postId });
-  if (error || !data) return { error: error ? friendly(error, "Couldn't join. Please try again.") : "Couldn't join." };
+  if (error) return { error: friendly(error, "Couldn't join. Please try again.") };
+  // The host approves people first: the request is waiting.
+  if (!data) {
+    revalidatePath(`/p/${postId}`);
+    return { requested: true };
+  }
   revalidatePath("/");
   redirect(`/chats/${data}`);
 }
@@ -139,4 +145,22 @@ export async function updatePost(_prev: FormState, formData: FormData): Promise<
   if (error) return { error: friendly(error, "We couldn't save your changes. Please try again.") };
   revalidatePath("/");
   redirect(`/p/${p.postId}`);
+}
+
+/** The host accepts or declines someone who asked to join. */
+export async function answerJoinRequest(formData: FormData) {
+  const postId = String(formData.get("postId") ?? "");
+  const userId = String(formData.get("userId") ?? "");
+  const accept = formData.get("answer") === "accept";
+  const { supabase } = await getMe();
+  await supabase.rpc("answer_join_request", { p_post_id: postId, p_user_id: userId, p_accept: accept });
+  revalidatePath(`/p/${postId}`);
+}
+
+/** Take back your own request to join. */
+export async function cancelJoinRequest(formData: FormData) {
+  const postId = String(formData.get("postId") ?? "");
+  const { supabase } = await getMe();
+  await supabase.rpc("cancel_join_request", { p_post_id: postId });
+  revalidatePath(`/p/${postId}`);
 }

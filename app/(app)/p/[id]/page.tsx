@@ -5,7 +5,8 @@ import { LoginButton } from "@/components/auth/LoginGate";
 import { JoinButton } from "@/components/feed/JoinButton";
 import { CancelPlan } from "@/components/plan/CancelPlan";
 import { LeavePlan } from "@/components/plan/LeavePlan";
-import { WhoJoined, type Joiner } from "@/components/plan/WhoJoined";
+import { WhoJoined, type Joiner, type Request } from "@/components/plan/WhoJoined";
+import { cancelJoinRequest } from "@/lib/actions/posts";
 import { TellSomeone } from "@/components/safety/TellSomeone";
 import { tellSomeoneText } from "@/lib/tell-someone";
 import { ShareButton } from "@/components/plan/ShareButton";
@@ -70,8 +71,22 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   const tz = await viewerTimeZone(me ? zoneOf.get(me) : null);
   const hostTz = post.host_id ? zoneOf.get(post.host_id) : null;
   const showHostTime = !mine && post.time_kind !== "flexible" && hostTz && hostTz !== tz && clock(post.starts_at, hostTz) !== clock(post.starts_at, tz);
+  // Plans where the host approves each person first.
+  const { data: approval } = await viewer.supabase.from("posts").select("needs_approval").eq("id", post.id).maybeSingle();
+  const needsApproval = approval?.needs_approval ?? false;
+  let myRequest: string | null = null;
+  if (me && !mine && needsApproval && !post.i_joined) {
+    const { data } = await viewer.supabase
+      .from("join_requests")
+      .select("status")
+      .eq("post_id", post.id)
+      .eq("user_id", me)
+      .maybeSingle();
+    myRequest = data?.status ?? null;
+  }
   // The host sees everyone who joined, with their chats.
   let joiners: Joiner[] = [];
+  let requests: Request[] = [];
   if (mine) {
     const [{ data: joins }, { data: convs }] = await Promise.all([
       viewer.supabase
@@ -87,6 +102,19 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       : { data: [] };
     const person = new Map((people ?? []).map((x) => [x.id, x]));
     const chatOf = new Map((convs ?? []).map((x) => [x.join_user_id, x.id]));
+    if (needsApproval) {
+      const { data: reqs } = await viewer.supabase
+        .from("join_requests")
+        .select("user_id, created_at")
+        .eq("post_id", post.id)
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+      const reqIds = (reqs ?? []).map((r) => r.user_id);
+      const { data: asked } = reqIds.length
+        ? await viewer.supabase.from("profiles").select("id, first_name, avatar_url").in("id", reqIds)
+        : { data: [] };
+      requests = (asked ?? []).map((x) => ({ userId: x.id, firstName: x.first_name, avatarUrl: x.avatar_url }));
+    }
     joiners = userIds
       .map((id, i) => ({
         userId: id,
@@ -167,7 +195,10 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">People</dt>
-          <dd>{spots}</dd>
+          <dd>
+            {spots}
+            {needsApproval && <span className="block text-sm text-muted">The host approves each person</span>}
+          </dd>
         </div>
         <div className="flex items-center gap-3 px-4 py-3">
           <dt className="w-16 shrink-0 text-muted">Host</dt>
@@ -221,10 +252,23 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       ) : full ? (
         <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is full.</p>
       ) : (
-        <JoinButton postId={post.id} />
+        myRequest === "pending" ? (
+          <div className="space-y-1 rounded-card bg-accent-soft p-4 text-center">
+            <p className="font-medium">Request sent</p>
+            <p className="text-sm">You&apos;ll get a notice when the host answers.</p>
+            <form action={cancelJoinRequest}>
+              <input type="hidden" name="postId" value={post.id} />
+              <button className="min-h-11 px-3 text-sm text-muted underline underline-offset-2">Cancel request</button>
+            </form>
+          </div>
+        ) : myRequest === "declined" ? (
+          <p className="rounded-card bg-bg p-4 text-center text-muted">The host can&apos;t take you on this plan.</p>
+        ) : (
+          <JoinButton postId={post.id} label={needsApproval ? "Ask to join" : "Join"} />
+        )
       )}
 
-      {mine && <WhoJoined joiners={joiners} />}
+      {mine && <WhoJoined joiners={joiners} requests={requests} postId={post.id} />}
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
 

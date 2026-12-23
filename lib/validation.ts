@@ -57,6 +57,7 @@ export const postSchema = z
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
       z.string().trim().min(2, "Type the game's name, or leave it empty.").max(30, "Keep the game name under 30 characters.").optional(),
     ),
+    needsApproval: z.preprocess((v) => v === "on", z.boolean()),
     maxPeople: optionalNumber.pipe(
       z.number().min(2, "Max people must be at least 2.").max(20, "Max people can be up to 20.").optional(),
     ),
