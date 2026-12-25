@@ -1,19 +1,31 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { answerJoinRequest } from "@/lib/actions/posts";
+import { RemoveJoiner } from "@/components/plan/RemoveJoiner";
 
 export type Joiner = {
   userId: string;
   firstName: string | null;
   avatarUrl: string | null;
   left: boolean;
+  removed?: boolean;
   chatId: string | null;
 };
 
 export type Request = { userId: string; firstName: string | null; avatarUrl: string | null };
 
 /** For the host only: people waiting for an answer, then everyone who joined, with a link to each chat. */
-export function WhoJoined({ joiners, requests = [], postId }: { joiners: Joiner[]; requests?: Request[]; postId: string }) {
+export function WhoJoined({
+  joiners,
+  requests = [],
+  postId,
+  canRemove = false,
+}: {
+  joiners: Joiner[];
+  requests?: Request[];
+  postId: string;
+  canRemove?: boolean;
+}) {
   const inCount = joiners.filter((j) => !j.left).length;
   return (
     <section aria-labelledby="who-joined" className="rounded-card border border-line bg-surface p-4">
@@ -62,7 +74,7 @@ export function WhoJoined({ joiners, requests = [], postId }: { joiners: Joiner[
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {joiners.map((j) => (
-            <li key={j.userId} className="flex min-h-14 items-center gap-3 py-2">
+            <li key={j.userId} className="flex min-h-14 flex-wrap items-center gap-3 py-2">
               <Avatar url={j.avatarUrl} name={j.firstName} size={36} />
               <div className="min-w-0 flex-1">
                 {j.firstName ? (
@@ -72,8 +84,9 @@ export function WhoJoined({ joiners, requests = [], postId }: { joiners: Joiner[
                 ) : (
                   <span className="font-medium">Someone</span>
                 )}
-                <p className="text-sm text-muted">{j.left ? "Left the plan" : "Joined"}</p>
+                <p className="text-sm text-muted">{j.removed ? "Removed" : j.left ? "Left the plan" : "Joined"}</p>
               </div>
+              {canRemove && !j.left && <RemoveJoiner postId={postId} userId={j.userId} name={j.firstName} />}
               {j.chatId && (
                 <Link
                   href={`/chats/${j.chatId}`}

@@ -76,6 +76,16 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   const { data: approval } = await viewer.supabase.from("posts").select("needs_approval").eq("id", post.id).maybeSingle();
   const needsApproval = approval?.needs_approval ?? false;
   let myRequest: string | null = null;
+  let removed = false;
+  if (me && !mine && !post.i_joined) {
+    const { data: myJoin } = await viewer.supabase
+      .from("post_joins")
+      .select("removed_at")
+      .eq("post_id", post.id)
+      .eq("user_id", me)
+      .maybeSingle();
+    removed = Boolean(myJoin?.removed_at);
+  }
   if (me && !mine && !post.i_joined) {
     const { data } = await viewer.supabase
       .from("join_requests")
@@ -92,7 +102,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
     const [{ data: joins }, { data: convs }] = await Promise.all([
       viewer.supabase
         .from("post_joins")
-        .select("user_id, status, created_at")
+        .select("user_id, status, created_at, removed_at")
         .eq("post_id", post.id)
         .order("created_at", { ascending: true }),
       viewer.supabase.from("conversations").select("id, join_user_id").eq("post_id", post.id),
@@ -122,6 +132,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         firstName: person.get(id)?.first_name ?? null,
         avatarUrl: person.get(id)?.avatar_url ?? null,
         left: joins?.[i]?.status === "left",
+        removed: Boolean(joins?.[i]?.removed_at),
         chatId: chatOf.get(id) ?? null,
       }))
       // People still in come first; blocked people (no profile to read) are left out.
@@ -280,6 +291,8 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           </Link>
           <LeavePlan postId={post.id} back={`/p/${post.id}`} />
         </div>
+      ) : removed ? (
+        <p className="rounded-card bg-bg p-4 text-center text-muted">The host removed you from this plan.</p>
       ) : myRequest !== "pending" && myRequest !== "declined" && full ? (
         onWaitlist ? (
           <div className="space-y-1 rounded-card bg-accent-soft p-4 text-center">
@@ -316,7 +329,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      {mine && <WhoJoined joiners={joiners} requests={requests} postId={post.id} />}
+      {mine && <WhoJoined joiners={joiners} requests={requests} postId={post.id} canRemove={!post.is_over} />}
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
 

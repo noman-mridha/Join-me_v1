@@ -164,6 +164,15 @@ export async function answerJoinRequest(formData: FormData) {
   revalidatePath(`/p/${postId}`);
 }
 
+/** The host removes someone from the plan. */
+export async function removeJoiner(formData: FormData) {
+  const postId = String(formData.get("postId") ?? "");
+  const userId = String(formData.get("userId") ?? "");
+  const { supabase } = await getMe();
+  await supabase.rpc("remove_joiner", { p_post_id: postId, p_user_id: userId });
+  revalidatePath(`/p/${postId}`);
+}
+
 /** Take back your own request to join. */
 export type WaitlistState = { error?: string };
 
