@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   waitlist_in: "🎟️",
   join_removed: "🚫",
   plan_reminder: "⏰",
+  new_report: "🚩",
 };
 
 /** Only links inside the app, never anywhere else. */
