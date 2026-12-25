@@ -54,16 +54,31 @@ export async function updateProfile(_prev: FormState & { saved?: boolean }, form
     bio: formData.get("bio") ?? "",
     interests: formData.getAll("interests"),
     hobbies: formData.get("hobbies") ?? "",
+    prompts: [0, 1, 2].map((i) => ({ q: formData.get(`promptQ${i}`) ?? "", a: formData.get(`promptA${i}`) ?? "" }))
+      .filter((p) => p.q !== "" || String(p.a).trim() !== ""),
+    languages: formData.getAll("languages"),
+    work: formData.get("work") ?? "",
+    lookingFor: formData.getAll("lookingFor"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
-  const { firstName, areaId, bio, interests, hobbies } = parsed.data;
+  const { firstName, areaId, bio, interests, hobbies, prompts, languages, work, lookingFor } = parsed.data;
   const tz = formData.get("timeZone");
   if (tz && !isTimeZone(tz)) return { error: "Pick a time zone from the list." };
   const { supabase, userId } = await getMe();
 
   const { error } = await supabase
     .from("profiles")
-    .update({ first_name: firstName, area_id: areaId ?? null, bio: bio || null, hobbies, time_zone: tz ? String(tz) : null })
+    .update({
+      first_name: firstName,
+      area_id: areaId ?? null,
+      bio: bio || null,
+      hobbies,
+      time_zone: tz ? String(tz) : null,
+      prompts,
+      languages,
+      work: work || null,
+      looking_for: lookingFor,
+    })
     .eq("id", userId);
   if (error) return { error: "We couldn't save your profile. Please try again." };
 

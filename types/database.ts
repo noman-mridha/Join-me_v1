@@ -517,6 +517,10 @@ export type Database = {
           created_at: string;
           first_name: string | null;
           hobbies: string[];
+          languages: string[];
+          looking_for: string[];
+          prompts: Json;
+          work: string | null;
           id: string;
           is_banned: boolean;
           is_verified: boolean;
@@ -533,6 +537,10 @@ export type Database = {
           created_at?: string;
           first_name?: string | null;
           hobbies?: string[];
+          languages?: string[];
+          looking_for?: string[];
+          prompts?: Json;
+          work?: string | null;
           id: string;
           is_banned?: boolean;
           is_verified?: boolean;
@@ -548,6 +556,10 @@ export type Database = {
           created_at?: string;
           first_name?: string | null;
           hobbies?: string[];
+          languages?: string[];
+          looking_for?: string[];
+          prompts?: Json;
+          work?: string | null;
           id?: string;
           is_banned?: boolean;
           is_verified?: boolean;

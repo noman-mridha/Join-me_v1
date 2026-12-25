@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LIMITS } from "@/lib/constants";
+import { LIMITS, LOOKING_FOR, MAX_PROMPTS, PROFILE_LANGUAGES, PROFILE_PROMPTS, PROMPT_ANSWER_MAX, WORK_MAX } from "@/lib/constants";
 
 export const emailSchema = z.object({
   email: z.email("Please enter a valid email address.").trim().toLowerCase(),
@@ -97,6 +97,23 @@ export const profileSchema = z.object({
         .array(z.string().max(24, "Keep each hobby short (24 characters)."))
         .max(10, "Up to 10 hobbies, please."),
     ),
+  prompts: z
+    .array(
+      z.object({
+        q: z.enum(PROFILE_PROMPTS.map((p) => p.key) as [string, ...string[]]),
+        a: z.string().trim().max(PROMPT_ANSWER_MAX, `Keep each answer under ${PROMPT_ANSWER_MAX} characters.`),
+      }),
+    )
+    .transform((list) => list.filter((p) => p.a.length > 0))
+    .pipe(
+      z
+        .array(z.object({ q: z.string(), a: z.string() }))
+        .max(MAX_PROMPTS, `Answer up to ${MAX_PROMPTS} questions.`)
+        .refine((list) => new Set(list.map((p) => p.q)).size === list.length, "Pick a different question for each answer."),
+    ),
+  languages: z.array(z.enum(PROFILE_LANGUAGES)).max(PROFILE_LANGUAGES.length),
+  work: z.string().trim().max(WORK_MAX, `Keep work or study under ${WORK_MAX} characters.`),
+  lookingFor: z.array(z.enum(LOOKING_FOR.map((l) => l.value) as [string, ...string[]])).max(LOOKING_FOR.length),
 });
 
 export const editPostSchema = z.object({

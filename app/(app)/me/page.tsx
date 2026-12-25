@@ -18,7 +18,7 @@ async function Me() {
   const [view, { data: profile }, { data: interests }, { data: areas }, { data: categories }, { data: blocks }] =
     await Promise.all([
       ProfileView({ supabase, userId, tz: timeZone }),
-      supabase.from("profiles").select("first_name, area_id, bio, hobbies, time_zone").eq("id", userId).single(),
+      supabase.from("profiles").select("first_name, area_id, bio, hobbies, time_zone, prompts, languages, work, looking_for").eq("id", userId).single(),
       supabase.from("profile_interests").select("category_id").eq("profile_id", userId),
       supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
       supabase.from("categories").select("id, name, emoji").eq("is_system", true).order("sort_order"),

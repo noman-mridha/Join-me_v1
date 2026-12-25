@@ -79,3 +79,33 @@ export const FREE_FOR = [
   { value: "week", label: "This week" },
 ] as const;
 export type FreeFor = (typeof FREE_FOR)[number]["value"];
+
+/** Short questions people can answer on their profile. Keys match the database check in 0033. */
+export const PROFILE_PROMPTS = [
+  { key: "when_we_meet", label: "When we meet, you can expect me to…" },
+  { key: "ask_me", label: "Ask me about…" },
+  { key: "good_talk", label: "A good talk for me is…" },
+  { key: "learning", label: "Right now I'm learning…" },
+  { key: "happiest", label: "I'm happiest when…" },
+  { key: "free_day", label: "A perfect free day for me is…" },
+  { key: "home", label: "A place that feels like home to me is…" },
+  { key: "friends_who", label: "I value friends who…" },
+] as const;
+export type PromptKey = (typeof PROFILE_PROMPTS)[number]["key"];
+export const MAX_PROMPTS = 3;
+export const PROMPT_ANSWER_MAX = 150;
+
+export const PROFILE_LANGUAGES = ["Bangla", "English", "Hindi", "Urdu", "Arabic", "Chinese", "French", "Spanish"] as const;
+
+/** What someone hopes to find here. Keys match the database check in 0033. */
+export const LOOKING_FOR = [
+  { value: "friends", label: "New friends", emoji: "🤝" },
+  { value: "talk", label: "Good conversations", emoji: "💬" },
+  { value: "study", label: "Study partners", emoji: "📚" },
+  { value: "language", label: "Language practice", emoji: "🔤" },
+  { value: "activity", label: "Activity partners", emoji: "🏃" },
+  { value: "explore", label: "People to explore with", emoji: "🗺️" },
+] as const;
+export type LookingFor = (typeof LOOKING_FOR)[number]["value"];
+
+export const WORK_MAX = 60;

@@ -16,7 +16,7 @@ export async function GET() {
       supabase.auth.getUser(),
       supabase
         .from("profiles")
-        .select("first_name, bio, hobbies, avatar_url, is_verified, time_zone, terms_accepted_at, terms_version, onboarded_at, created_at, areas(name)")
+        .select("first_name, bio, hobbies, prompts, languages, work, looking_for, avatar_url, is_verified, time_zone, terms_accepted_at, terms_version, onboarded_at, created_at, areas(name)")
         .eq("id", userId)
         .maybeSingle(),
       supabase.from("profile_interests").select("categories(name)").eq("profile_id", userId),
