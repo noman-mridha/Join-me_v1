@@ -83,7 +83,7 @@ export function WhoJoined({
                   <Link
                     href={`/u/${r.userId}`}
                     className="flex min-h-11 items-center px-1 text-sm font-medium text-accent underline-offset-2 hover:underline"
-                    aria-label={`See ${r.firstName ?? "their"} full profile`}
+                    aria-label={r.firstName ? `See ${r.firstName}'s full profile` : "See their full profile"}
                   >
                     See full profile
                   </Link>

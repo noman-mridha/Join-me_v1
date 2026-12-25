@@ -103,9 +103,53 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   let againIds: string[] = [];
   // A tip before joining, for someone whose profile has no photo and no answers yet.
   let thinProfile = false;
+  // A little about the host, so people can decide before they join.
+  let aboutHost: { answer: { question: string; text: string } | null; met: number; common: string[] } | null = null;
   if (me && !mine && !post.is_over) {
-    const { data: self } = await viewer.supabase.from("profiles").select("avatar_url, prompts").eq("id", me).maybeSingle();
+    const catLabel = (c: { name: string; emoji: string | null } | null) => (c ? `${c.emoji ?? ""} ${c.name}`.trim() : "");
+    const [{ data: self }, { data: selfInterests }, { data: host }, { data: hostInterests }, { data: met }] =
+      await Promise.all([
+        viewer.supabase
+          .from("profiles")
+          .select("avatar_url, prompts, hobbies, languages, looking_for")
+          .eq("id", me)
+          .maybeSingle(),
+        viewer.supabase.from("profile_interests").select("categories(name, emoji)").eq("profile_id", me),
+        post.host_id
+          ? viewer.supabase
+              .from("profiles")
+              .select("prompts, hobbies, languages, looking_for")
+              .eq("id", post.host_id)
+              .maybeSingle()
+          : Promise.resolve({ data: null }),
+        post.host_id
+          ? viewer.supabase.from("profile_interests").select("categories(name, emoji)").eq("profile_id", post.host_id)
+          : Promise.resolve({ data: [] }),
+        post.host_id ? viewer.supabase.rpc("get_met_count", { p_user_id: post.host_id }) : Promise.resolve({ data: 0 }),
+      ]);
     thinProfile = Boolean(self) && !self?.avatar_url && readPrompts(self?.prompts).length === 0;
+    if (host) {
+      const first = readPrompts(host.prompts)[0];
+      aboutHost = {
+        answer: first ? { question: promptLabel(first.q), text: first.a } : null,
+        met: met ?? 0,
+        common: inCommon(
+          {
+            interests: (hostInterests ?? []).map((i) => catLabel(i.categories)).filter(Boolean),
+            hobbies: host.hobbies,
+            languages: host.languages,
+            lookingFor: host.looking_for,
+          },
+          {
+            interests: (selfInterests ?? []).map((i) => catLabel(i.categories)).filter(Boolean),
+            hobbies: self?.hobbies ?? [],
+            languages: self?.languages ?? [],
+            lookingFor: self?.looking_for ?? [],
+          },
+          lookingForLabel,
+        ),
+      };
+    }
   }
   if (mine && post.is_over) {
     const { data: met } = await viewer.supabase
@@ -313,6 +357,37 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           </dd>
         </div>
       </dl>
+
+      {aboutHost && post.host_id && (
+        <section aria-labelledby="about-host" className="space-y-2 rounded-card border border-line bg-surface p-4">
+          <h2 id="about-host" className="font-semibold">
+            About {post.host_first_name ?? "the host"}
+          </h2>
+          {aboutHost.answer && (
+            <figure className="rounded-card bg-accent-soft px-3 py-2">
+              <figcaption className="text-xs text-muted">{aboutHost.answer.question}</figcaption>
+              <blockquote>{aboutHost.answer.text}</blockquote>
+            </figure>
+          )}
+          <p className="text-sm">
+            {aboutHost.met > 0
+              ? `${aboutHost.met} ${aboutHost.met === 1 ? "person has" : "people have"} met ${post.host_first_name ?? "them"} through Join Me`
+              : `${post.host_first_name ?? "This host"} is new to meeting people here`}
+          </p>
+          {aboutHost.common.length > 0 && (
+            <p className="text-sm">
+              <span className="font-medium">You both like: </span>
+              {aboutHost.common.slice(0, 4).join(", ")}
+            </p>
+          )}
+          <Link
+            href={`/u/${post.host_id}`}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-2"
+          >
+            {post.host_first_name ? `See ${post.host_first_name}'s full profile` : "See their full profile"}
+          </Link>
+        </section>
+      )}
 
       {post.is_over ? (
         <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is no longer open.</p>
