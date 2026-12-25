@@ -12,16 +12,31 @@ export async function reportUser(_prev: SafetyState, formData: FormData): Promis
     reportedUserId: formData.get("reportedUserId"),
     conversationId: formData.get("conversationId") || undefined,
     postId: formData.get("postId") || undefined,
+    messageId: formData.get("messageId") || undefined,
     reason: formData.get("reason"),
     details: formData.get("details") || undefined,
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { supabase, userId } = await getMe();
   if (parsed.data.reportedUserId === userId) return { error: "You can't report yourself." };
+  // A reported message must be one you can see, written by the person you report.
+  let messageId: number | null = null;
+  let conversationId = parsed.data.conversationId ?? null;
+  if (parsed.data.messageId) {
+    const { data: msg } = await supabase
+      .from("messages")
+      .select("id, sender_id, conversation_id")
+      .eq("id", parsed.data.messageId)
+      .maybeSingle();
+    if (!msg || msg.sender_id !== parsed.data.reportedUserId) return { error: "We couldn't find that message." };
+    messageId = msg.id;
+    conversationId = msg.conversation_id;
+  }
   const { error } = await supabase.from("reports").insert({
     reporter_id: userId,
     reported_user_id: parsed.data.reportedUserId,
-    conversation_id: parsed.data.conversationId ?? null,
+    message_id: messageId,
+    conversation_id: conversationId,
     post_id: parsed.data.postId ?? null,
     reason: parsed.data.reason,
     details: parsed.data.details ?? null,

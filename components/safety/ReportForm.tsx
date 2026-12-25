@@ -13,11 +13,14 @@ export function ReportForm({
   member,
   conversationId,
   postId,
+  message,
   onDone,
 }: {
   member: Member;
   conversationId?: string;
   postId?: string;
+  /** A single chat message being reported. */
+  message?: { id: number; body: string };
   onDone: () => void;
 }) {
   const [state, action] = useActionState(reportUser, {} as SafetyState);
@@ -37,6 +40,15 @@ export function ReportForm({
       <input type="hidden" name="reportedUserId" value={member.id} />
       {conversationId && <input type="hidden" name="conversationId" value={conversationId} />}
       {postId && <input type="hidden" name="postId" value={postId} />}
+      {message && (
+        <>
+          <input type="hidden" name="messageId" value={message.id} />
+          <blockquote className="rounded-xl bg-bg p-3 text-sm">
+            <span className="block text-xs text-muted">The message</span>
+            <span className="line-clamp-4 whitespace-pre-wrap break-words">{message.body}</span>
+          </blockquote>
+        </>
+      )}
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm text-muted">What happened with {member.first_name}?</legend>
         {REPORT_REASONS.map((r) => (

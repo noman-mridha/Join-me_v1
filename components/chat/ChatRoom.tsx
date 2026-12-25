@@ -6,6 +6,8 @@ import { markChatRead, sendMessage, type ChatMessage } from "@/lib/actions/chat"
 import { createClient } from "@/lib/supabase/client";
 import { checkMessage, readerWarning, senderWarning } from "@/lib/chat-safety";
 import { friendlyTime } from "@/lib/time";
+import { Sheet } from "@/components/ui/Sheet";
+import { ReportForm } from "@/components/safety/ReportForm";
 
 type Props = {
   conversationId: string;
@@ -28,6 +30,8 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
   const [error, setError] = useState<string>();
   /** A typed message that needs a second look before it goes out. */
   const [check, setCheck] = useState<{ body: string; warning: string } | null>(null);
+  /** The message someone is reporting, if any. */
+  const [reporting, setReporting] = useState<ChatMessage | null>(null);
   const [pending, startTransition] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -107,7 +111,19 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
                   ⚠️ {caution}
                 </p>
               )}
-              <span className="px-2 text-[11px] text-muted">{friendlyTime(m.created_at, tz)}</span>
+              <span className="flex items-center gap-2 px-2 text-[11px] text-muted">
+                {friendlyTime(m.created_at, tz)}
+                {!mine && (
+                  <button
+                    type="button"
+                    onClick={() => setReporting(m)}
+                    className="relative underline-offset-2 hover:underline before:absolute before:-inset-x-2 before:-inset-y-4 before:content-['']"
+                    aria-label={`Report this message from ${names[m.sender_id] ?? "this person"}`}
+                  >
+                    Report
+                  </button>
+                )}
+              </span>
             </li>
           );
         })}
@@ -195,6 +211,18 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
           <p className="py-2 text-center text-sm text-muted">You can&apos;t send messages in this chat anymore.</p>
         )}
       </div>
+
+      <Sheet open={reporting !== null} onClose={() => setReporting(null)} title="Report this message">
+        {reporting && (
+          <ReportForm
+            key={reporting.id}
+            member={{ id: reporting.sender_id, first_name: names[reporting.sender_id] ?? null }}
+            conversationId={conversationId}
+            message={{ id: reporting.id, body: reporting.body }}
+            onDone={() => setReporting(null)}
+          />
+        )}
+      </Sheet>
     </div>
   );
 }

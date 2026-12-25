@@ -77,6 +77,7 @@ export const reportSchema = z.object({
   reportedUserId: z.uuid(),
   conversationId: z.uuid().optional(),
   postId: z.uuid().optional(),
+  messageId: z.coerce.number().int().positive().optional(),
   reason: z.enum(["harassment", "spam", "unsafe", "fake", "other"], { error: "Pick a reason." }),
   details: z.string().trim().max(500, "Keep the note under 500 characters.").optional(),
 });
