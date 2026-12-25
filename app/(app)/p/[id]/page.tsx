@@ -73,8 +73,8 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   const hostTz = post.host_id ? zoneOf.get(post.host_id) : null;
   const showHostTime = !mine && post.time_kind !== "flexible" && hostTz && hostTz !== tz && clock(post.starts_at, hostTz) !== clock(post.starts_at, tz);
   // Plans where the host approves each person first.
-  const { data: approval } = await viewer.supabase.from("posts").select("needs_approval").eq("id", post.id).maybeSingle();
-  const needsApproval = approval?.needs_approval ?? false;
+  const { data: approval } = await viewer.supabase.rpc("post_needs_approval", { p_id: post.id });
+  const needsApproval = approval ?? false;
   let myRequest: string | null = null;
   let removed = false;
   if (me && !mine && !post.i_joined) {
@@ -264,8 +264,8 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         </div>
       ) : !me ? (
         <LoginButton
-          label="Join"
-          reason="Log in to join this plan"
+          label={needsApproval ? "Ask to join" : "Join"}
+          reason={needsApproval ? "Log in to ask the host" : "Log in to join this plan"}
           joinPostId={post.id}
           className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
         />
