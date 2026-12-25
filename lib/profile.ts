@@ -1,4 +1,4 @@
-import { PROFILE_PROMPTS, type PromptKey } from "@/lib/constants";
+import { LOOKING_FOR, PROFILE_PROMPTS, type PromptKey } from "@/lib/constants";
 import type { Json } from "@/types/database";
 
 export type PromptAnswer = { q: PromptKey; a: string };
@@ -17,4 +17,30 @@ export function readPrompts(raw: Json | null | undefined): PromptAnswer[] {
 
 export function promptLabel(key: PromptKey): string {
   return PROFILE_PROMPTS.find((p) => p.key === key)?.label ?? "";
+}
+
+export type Likes = {
+  interests: string[];
+  hobbies: string[];
+  languages: string[];
+  lookingFor: string[];
+};
+
+/** What two people share, as short labels: activities, hobbies, what they're here for, languages. */
+export function inCommon(them: Likes, me: Likes, lookingForLabel: (v: string) => string): string[] {
+  const has = (list: string[]) => {
+    const set = new Set(list);
+    return (x: string) => set.has(x);
+  };
+  return [
+    ...them.interests.filter(has(me.interests)),
+    ...them.hobbies.filter(has(me.hobbies)),
+    ...them.lookingFor.filter(has(me.lookingFor)).map(lookingForLabel),
+    ...them.languages.filter(has(me.languages)).map((l) => `Speaks ${l}`),
+  ];
+}
+
+export function lookingForLabel(value: string): string {
+  const l = LOOKING_FOR.find((x) => x.value === value);
+  return l ? `${l.emoji} ${l.label}` : value;
 }

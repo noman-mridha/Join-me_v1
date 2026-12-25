@@ -12,7 +12,17 @@ export type Joiner = {
   chatId: string | null;
 };
 
-export type Request = { userId: string; firstName: string | null; avatarUrl: string | null };
+export type Request = {
+  userId: string;
+  firstName: string | null;
+  avatarUrl: string | null;
+  verified?: boolean;
+  work?: string | null;
+  /** Their first profile answer, so the host can get a feel for them here. */
+  answer?: { question: string; text: string } | null;
+  /** What they share with the host. */
+  common?: string[];
+};
 
 /** For the host only: people waiting for an answer, then everyone who joined, with a link to each chat. */
 export function WhoJoined({
@@ -37,31 +47,58 @@ export function WhoJoined({
           <p className="text-sm font-medium">Asked to join · {requests.length}</p>
           <ul className="divide-y divide-line">
             {requests.map((r) => (
-              <li key={r.userId} className="flex min-h-14 flex-wrap items-center gap-3 py-2">
-                <Avatar url={r.avatarUrl} name={r.firstName} size={36} />
-                <Link href={`/u/${r.userId}`} className="min-w-0 flex-1 font-medium underline-offset-2 hover:underline">
-                  {r.firstName ?? "Someone"}
-                </Link>
-                <form action={answerJoinRequest} className="flex gap-2">
-                  <input type="hidden" name="postId" value={postId} />
-                  <input type="hidden" name="userId" value={r.userId} />
-                  <button
-                    name="answer"
-                    value="accept"
-                    className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink"
-                    aria-label={`Accept ${r.firstName ?? "this person"}`}
+              <li key={r.userId} className="space-y-2 py-3">
+                <div className="flex items-center gap-3">
+                  <Avatar url={r.avatarUrl} name={r.firstName} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">
+                      {r.firstName ?? "Someone"}
+                      {r.verified && <span className="ml-1.5 text-xs font-medium text-accent">✓ Verified</span>}
+                    </p>
+                    {r.work && <p className="text-sm text-muted">{r.work}</p>}
+                  </div>
+                </div>
+                {r.answer && (
+                  <figure className="rounded-card bg-accent-soft px-3 py-2">
+                    <figcaption className="text-xs text-muted">{r.answer.question}</figcaption>
+                    <blockquote className="text-sm">{r.answer.text}</blockquote>
+                  </figure>
+                )}
+                {r.common && r.common.length > 0 && (
+                  <p className="text-sm">
+                    <span className="font-medium">You both like: </span>
+                    {r.common.slice(0, 4).join(", ")}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/u/${r.userId}`}
+                    className="flex min-h-11 items-center px-1 text-sm font-medium text-accent underline-offset-2 hover:underline"
+                    aria-label={`See ${r.firstName ?? "their"} full profile`}
                   >
-                    Accept
-                  </button>
-                  <button
-                    name="answer"
-                    value="decline"
-                    className="min-h-11 rounded-full border border-line px-4 text-sm font-medium"
-                    aria-label={`Decline ${r.firstName ?? "this person"}`}
-                  >
-                    Decline
-                  </button>
-                </form>
+                    See full profile
+                  </Link>
+                  <form action={answerJoinRequest} className="ml-auto flex gap-2">
+                    <input type="hidden" name="postId" value={postId} />
+                    <input type="hidden" name="userId" value={r.userId} />
+                    <button
+                      name="answer"
+                      value="accept"
+                      className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink"
+                      aria-label={`Accept ${r.firstName ?? "this person"}`}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      name="answer"
+                      value="decline"
+                      className="min-h-11 rounded-full border border-line px-4 text-sm font-medium"
+                      aria-label={`Decline ${r.firstName ?? "this person"}`}
+                    >
+                      Decline
+                    </button>
+                  </form>
+                </div>
               </li>
             ))}
           </ul>

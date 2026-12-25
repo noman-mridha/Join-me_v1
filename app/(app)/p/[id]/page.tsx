@@ -7,6 +7,7 @@ import { CancelPlan } from "@/components/plan/CancelPlan";
 import { LeavePlan } from "@/components/plan/LeavePlan";
 import { WhoJoined, type Joiner, type Request } from "@/components/plan/WhoJoined";
 import { cancelJoinRequest, leaveWaitlist } from "@/lib/actions/posts";
+import { inCommon, lookingForLabel, promptLabel, readPrompts } from "@/lib/profile";
 import { WaitlistButton } from "@/components/plan/WaitlistButton";
 import { TellSomeone } from "@/components/safety/TellSomeone";
 import { tellSomeoneText } from "@/lib/tell-someone";
@@ -121,10 +122,52 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         .eq("status", "pending")
         .order("created_at", { ascending: true });
       const reqIds = (reqs ?? []).map((r) => r.user_id);
-      const { data: asked } = reqIds.length
-        ? await viewer.supabase.from("profiles").select("id, first_name, avatar_url").in("id", reqIds)
-        : { data: [] };
-      requests = (asked ?? []).map((x) => ({ userId: x.id, firstName: x.first_name, avatarUrl: x.avatar_url }));
+      // Enough about each person for the host to decide here: an answer, work or study, and what you share.
+      const [{ data: asked }, { data: theirInterests }, { data: host }, { data: hostInterests }] = reqIds.length
+        ? await Promise.all([
+            viewer.supabase
+              .from("profiles")
+              .select("id, first_name, avatar_url, is_verified, work, prompts, hobbies, languages, looking_for")
+              .in("id", reqIds),
+            viewer.supabase.from("profile_interests").select("profile_id, categories(name, emoji)").in("profile_id", reqIds),
+            viewer.supabase.from("profiles").select("hobbies, languages, looking_for").eq("id", viewer.userId ?? "").maybeSingle(),
+            viewer.supabase.from("profile_interests").select("categories(name, emoji)").eq("profile_id", viewer.userId ?? ""),
+          ])
+        : [{ data: [] }, { data: [] }, { data: null }, { data: [] }];
+      const catLabel = (c: { name: string; emoji: string | null } | null) => (c ? `${c.emoji ?? ""} ${c.name}`.trim() : "");
+      const hostLikes = {
+        interests: (hostInterests ?? []).map((i) => catLabel(i.categories)).filter(Boolean),
+        hobbies: host?.hobbies ?? [],
+        languages: host?.languages ?? [],
+        lookingFor: host?.looking_for ?? [],
+      };
+      const order = new Map(reqIds.map((id, i) => [id, i]));
+      requests = (asked ?? [])
+        .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+        .map((x) => {
+          const first = readPrompts(x.prompts)[0];
+          return {
+            userId: x.id,
+            firstName: x.first_name,
+            avatarUrl: x.avatar_url,
+            verified: x.is_verified,
+            work: x.work,
+            answer: first ? { question: promptLabel(first.q), text: first.a } : null,
+            common: inCommon(
+              {
+                interests: (theirInterests ?? [])
+                  .filter((i) => i.profile_id === x.id)
+                  .map((i) => catLabel(i.categories))
+                  .filter(Boolean),
+                hobbies: x.hobbies,
+                languages: x.languages,
+                lookingFor: x.looking_for,
+              },
+              hostLikes,
+              lookingForLabel,
+            ),
+          };
+        });
     }
     joiners = userIds
       .map((id, i) => ({

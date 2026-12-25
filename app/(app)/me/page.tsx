@@ -6,6 +6,7 @@ import { DeleteAccount } from "@/components/profile/DeleteAccount";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { EditProfileForm } from "@/components/profile/EditProfileForm";
 import { FeedbackForm } from "@/components/profile/FeedbackForm";
+import { ProfileProgress } from "@/components/profile/ProfileProgress";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { VerifyContact } from "@/components/profile/VerifyContact";
 import { unblockUser } from "@/lib/actions/safety";
@@ -18,7 +19,7 @@ async function Me() {
   const [view, { data: profile }, { data: interests }, { data: areas }, { data: categories }, { data: blocks }] =
     await Promise.all([
       ProfileView({ supabase, userId, tz: timeZone }),
-      supabase.from("profiles").select("first_name, area_id, bio, hobbies, time_zone, prompts, languages, work, looking_for").eq("id", userId).single(),
+      supabase.from("profiles").select("first_name, area_id, bio, hobbies, time_zone, prompts, languages, work, looking_for, avatar_url").eq("id", userId).single(),
       supabase.from("profile_interests").select("category_id").eq("profile_id", userId),
       supabase.from("areas").select("id, name").eq("is_active", true).order("name"),
       supabase.from("categories").select("id, name, emoji").eq("is_system", true).order("sort_order"),
@@ -33,6 +34,7 @@ async function Me() {
     <div className="space-y-8">
       {view}
       <AvatarPicker />
+      {profile && <ProfileProgress profile={profile} interests={(interests ?? []).length} />}
 
       {profile && (
         <details className="rounded-card border border-line bg-surface p-4">
