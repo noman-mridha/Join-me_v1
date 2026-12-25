@@ -240,6 +240,17 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
 
       {post.is_over ? (
         <p className="rounded-card bg-bg p-4 text-center text-muted">This plan is no longer open.</p>
+      ) : !me && full ? (
+        <div className="space-y-2 rounded-card bg-bg p-4 text-center">
+          <p className="font-medium">This plan is full.</p>
+          <p className="text-sm text-muted">Log in to join the waiting list. If someone leaves, the first person waiting gets the spot.</p>
+          <LoginButton
+            label="Join the waiting list"
+            reason="Log in to join the waiting list"
+            next={`/p/${post.id}`}
+            className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
+          />
+        </div>
       ) : !me ? (
         <LoginButton
           label="Join"

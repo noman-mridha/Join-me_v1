@@ -918,6 +918,8 @@ export type Database = {
           time_kind: string;
           title: string;
           game_name: string | null;
+          needs_approval: boolean;
+          is_full: boolean;
         }[];
       };
       get_quiet_match: { Args: { p_match_id: string }; Returns: Json };

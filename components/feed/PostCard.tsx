@@ -94,10 +94,17 @@ export function PostCard({
         )}
       </div>
       <div className="mt-4">
-        {guest ? (
+        {guest && post.is_full ? (
           <LoginButton
-            label="Join"
-            reason="Log in to join this plan"
+            label="Full · Join the waiting list"
+            reason="Log in to join the waiting list"
+            next={`/p/${post.id}`}
+            className="min-h-12 w-full rounded-card border border-line px-4 font-medium"
+          />
+        ) : guest ? (
+          <LoginButton
+            label={post.needs_approval ? "Ask to join" : "Join"}
+            reason={post.needs_approval ? "Log in to ask the host" : "Log in to join this plan"}
             joinPostId={post.id}
             className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink shadow-sm"
           />

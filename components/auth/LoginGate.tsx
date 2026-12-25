@@ -91,11 +91,14 @@ export function LoginButton({
   reason,
   className,
   joinPostId,
+  next,
 }: {
   label: string;
   reason: string;
   className?: string;
   joinPostId?: string;
+  /** Where to land after logging in, when it isn't a Join. */
+  next?: string;
 }) {
   const { ask } = useLoginGate();
   return (
@@ -106,7 +109,7 @@ export function LoginButton({
           rememberPendingJoin(joinPostId);
           ask(reason, `/p/${joinPostId}?join=1`);
         } else {
-          ask(reason);
+          ask(reason, next);
         }
       }}
       className={className}
