@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
@@ -24,6 +25,7 @@ async function Me() {
       supabase.rpc("get_my_blocks"),
     ]);
   const { data: auth } = await supabase.auth.getUser();
+  const { data: admin } = await supabase.rpc("is_admin");
   const emailOk = Boolean(auth.user?.email && auth.user.email_confirmed_at);
   const phoneOk = Boolean(auth.user?.phone && auth.user.phone_confirmed_at);
 
@@ -82,6 +84,15 @@ async function Me() {
           <p className="text-sm text-muted">You haven&apos;t blocked anyone.</p>
         )}
       </section>
+
+      {admin && (
+        <Link
+          href="/admin"
+          className="flex min-h-11 items-center justify-center rounded-card border border-accent font-medium text-accent"
+        >
+          Reports and feedback
+        </Link>
+      )}
 
       <section>
         <h2 className="mb-2 font-semibold">Your data</h2>

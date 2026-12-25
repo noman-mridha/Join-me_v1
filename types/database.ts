@@ -936,6 +936,11 @@ export type Database = {
       set_post_size: { Args: { p_max: number | null; p_post_id: string }; Returns: undefined };
       remove_joiner: { Args: { p_post_id: string; p_user_id: string }; Returns: undefined };
       post_needs_approval: { Args: { p_id: string }; Returns: boolean | null };
+      is_admin: { Args: Record<string, never>; Returns: boolean };
+      admin_reports: { Args: Record<string, never>; Returns: Json };
+      admin_feedback: { Args: Record<string, never>; Returns: Json };
+      admin_set_report_status: { Args: { p_id: number; p_status: "open" | "reviewed" | "actioned" }; Returns: undefined };
+      admin_set_ban: { Args: { p_ban: boolean; p_user_id: string }; Returns: undefined };
       leave_waitlist: { Args: { p_post_id: string }; Returns: undefined };
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };

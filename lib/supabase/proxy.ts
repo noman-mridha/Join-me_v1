@@ -5,7 +5,7 @@ import type { Database } from "@/types/database";
 const PUBLIC_PATHS = ["/login"];
 // Pages that need a login. Every other page is open to visitors, and an
 // unknown address shows the 404 page instead of the login page.
-const PRIVATE_PREFIXES = ["/new", "/chats", "/me", "/notifications", "/onboarding", "/u", "/quiet/match"];
+const PRIVATE_PREFIXES = ["/admin", "/new", "/chats", "/me", "/notifications", "/onboarding", "/u", "/quiet/match"];
 
 function isPrivate(path: string): boolean {
   return PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
