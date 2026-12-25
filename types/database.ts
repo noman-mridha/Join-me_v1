@@ -942,6 +942,7 @@ export type Database = {
       admin_set_report_status: { Args: { p_id: number; p_status: "open" | "reviewed" | "actioned" }; Returns: undefined };
       admin_set_ban: { Args: { p_ban: boolean; p_user_id: string }; Returns: undefined };
       admin_banned: { Args: Record<string, never>; Returns: Json };
+      admin_stats: { Args: Record<string, never>; Returns: Json };
       leave_waitlist: { Args: { p_post_id: string }; Returns: undefined };
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };

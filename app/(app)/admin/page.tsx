@@ -25,6 +25,8 @@ type Report = {
   message_body: string | null;
 };
 
+type Stats = { accounts: number; new_accounts_week: number; open_plans: number; joins_week: number; open_reports: number };
+
 type Banned = { id: string; first_name: string | null; banned_at: string | null; reports: number };
 
 type Feedback = { id: number; body: string; page: string | null; created_at: string; user_id: string | null; user_name: string | null };
@@ -44,11 +46,13 @@ async function Admin() {
   const { data: ok } = await supabase.rpc("is_admin");
   // Anyone else gets the ordinary "page not found", so the page's existence isn't shown.
   if (!ok) notFound();
-  const [{ data: r }, { data: f }, { data: b }] = await Promise.all([
+  const [{ data: r }, { data: f }, { data: b }, { data: st }] = await Promise.all([
     supabase.rpc("admin_reports"),
     supabase.rpc("admin_feedback"),
     supabase.rpc("admin_banned"),
+    supabase.rpc("admin_stats"),
   ]);
+  const stats = st as Stats | null;
   const banned = (b ?? []) as Banned[];
   const reports = (r ?? []) as Report[];
   const feedback = (f ?? []) as Feedback[];
@@ -56,6 +60,25 @@ async function Admin() {
 
   return (
     <div className="space-y-6">
+      {stats && (
+        <section aria-label="App numbers">
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[
+              { label: "Accounts", value: stats.accounts },
+              { label: "New this week", value: stats.new_accounts_week },
+              { label: "Open plans", value: stats.open_plans },
+              { label: "Joins this week", value: stats.joins_week },
+              { label: "Open reports", value: stats.open_reports },
+            ].map((x) => (
+              <div key={x.label} className="rounded-card border border-line bg-surface p-3">
+                <dt className="text-xs text-muted">{x.label}</dt>
+                <dd className="text-2xl font-semibold">{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       <section aria-labelledby="reports" className="space-y-3">
         <h2 id="reports" className="font-semibold">
           Reports <span className="font-normal text-muted">· {open} open of {reports.length}</span>
