@@ -25,6 +25,8 @@ type Report = {
   message_body: string | null;
 };
 
+type Banned = { id: string; first_name: string | null; banned_at: string | null; reports: number };
+
 type Feedback = { id: number; body: string; page: string | null; created_at: string; user_id: string | null; user_name: string | null };
 
 const REASONS: Record<string, string> = {
@@ -42,7 +44,12 @@ async function Admin() {
   const { data: ok } = await supabase.rpc("is_admin");
   // Anyone else gets the ordinary "page not found", so the page's existence isn't shown.
   if (!ok) notFound();
-  const [{ data: r }, { data: f }] = await Promise.all([supabase.rpc("admin_reports"), supabase.rpc("admin_feedback")]);
+  const [{ data: r }, { data: f }, { data: b }] = await Promise.all([
+    supabase.rpc("admin_reports"),
+    supabase.rpc("admin_feedback"),
+    supabase.rpc("admin_banned"),
+  ]);
+  const banned = (b ?? []) as Banned[];
   const reports = (r ?? []) as Report[];
   const feedback = (f ?? []) as Feedback[];
   const open = reports.filter((x) => x.status === "open").length;
@@ -137,6 +144,38 @@ async function Admin() {
           </ul>
         )}
         <p className="text-sm text-muted">A banned account&apos;s plans disappear, and it can&apos;t post, join or send messages.</p>
+      </section>
+
+      <section aria-labelledby="banned" className="space-y-3">
+        <h2 id="banned" className="font-semibold">
+          Banned accounts <span className="font-normal text-muted">· {banned.length}</span>
+        </h2>
+        {banned.length === 0 ? (
+          <p className="rounded-card bg-bg p-4 text-sm text-muted">No banned accounts.</p>
+        ) : (
+          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+            {banned.map((x) => (
+              <li key={x.id} className="flex min-h-14 items-center gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/u/${x.id}`} className="font-medium underline underline-offset-2">
+                    {x.first_name ?? "Someone"}
+                  </Link>
+                  <p className="text-xs text-muted">
+                    {x.banned_at ? `Banned ${friendlyTime(x.banned_at, timeZone)}` : "Banned earlier"}
+                    {` · ${x.reports} ${x.reports === 1 ? "report" : "reports"}`}
+                  </p>
+                </div>
+                <form action={setBan}>
+                  <input type="hidden" name="userId" value={x.id} />
+                  <input type="hidden" name="ban" value="no" />
+                  <button className={small} aria-label={`Unban ${x.first_name ?? "this account"}`}>
+                    Unban
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="feedback" className="space-y-3">
