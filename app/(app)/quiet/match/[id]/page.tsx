@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { respondMatch } from "@/lib/actions/quiet";
 import { getMe } from "@/lib/me";
+import { lookingForLabel } from "@/lib/profile";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 
 type Match = {
@@ -12,12 +13,35 @@ type Match = {
   emoji: string | null;
   phrase: string;
   area: string | null;
+  mode?: "online" | "offline";
   people_count: number;
   my_answer: "pending" | "yes" | "no";
   conversation_id: string | null;
 };
 
 const WORDS = ["", "One", "Two", "Three", "Four"];
+
+type Hints = { interests: string[]; languages: string[]; looking_for: string[]; met: number[]; verified: number };
+
+/** What you can know before saying yes, without names: what you share, and who has met people here. */
+function hintLines(h: Hints | null, others: number): string[] {
+  if (!h) return [];
+  const shared = [...h.interests, ...h.looking_for.map(lookingForLabel), ...h.languages.map((l) => `Speaks ${l}`)];
+  const lines: string[] = [];
+  if (shared.length) lines.push(`You share: ${shared.slice(0, 5).join(", ")}`);
+  const met = h.met.filter((n) => n > 0);
+  if (met.length) {
+    lines.push(
+      others === 1
+        ? `They have met ${met[0]} ${met[0] === 1 ? "person" : "people"} through Join Me`
+        : `${met.length} of them ${met.length === 1 ? "has" : "have"} met people through Join Me before`,
+    );
+  } else {
+    lines.push("They are new to meeting people here");
+  }
+  if (h.verified > 0) lines.push(others === 1 ? "Verified account" : `${h.verified} verified ${h.verified === 1 ? "account" : "accounts"}`);
+  return lines;
+}
 
 async function MatchCard({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -67,12 +91,23 @@ async function MatchCard({ params }: { params: Promise<{ id: string }> }) {
       </div>
     );
   }
+  const { data: rawHints } = await supabase.rpc("get_quiet_match_hints", { p_match_id: m.id });
+  const hints = hintLines(rawHints as Hints | null, m.people_count - 1);
+  const how = m.mode === "online" ? "Online" : m.area ? `In person, near ${m.area}` : "In person";
   return (
     <form action={respondMatch} className={card}>
       <input type="hidden" name="matchId" value={m.id} />
       <div aria-hidden className="text-5xl">{m.emoji}</div>
       <h1 className="mt-3 text-xl font-semibold">{headline}</h1>
-      <p className="mt-1 text-muted">Want to connect?</p>
+      <p className="mt-1 text-sm text-muted">{how}</p>
+      {hints.length > 0 && (
+        <ul className="mt-4 space-y-1 rounded-card bg-accent-soft p-3 text-left text-sm" aria-label="About the others">
+          {hints.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-4 text-muted">Want to connect?</p>
       <div className="mt-5 space-y-2">
         <button name="answer" value="yes" className="min-h-12 w-full rounded-card bg-accent font-semibold text-accent-ink">
           Yes, let&apos;s connect

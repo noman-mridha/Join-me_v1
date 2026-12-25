@@ -10,8 +10,12 @@ type Props = {
   categoryId: number;
   emoji: string | null;
   phrase: string;
-  /** "1 hour", "today" or "this week", from the choice above the tiles. */
+  /** "now", "evening", "tomorrow" or "weekend", from the choice above the tiles. */
   freeFor: string;
+  /** "offline" or "online". */
+  mode: string;
+  /** Area id for in person, or "" for any area. */
+  areaId: string;
   tap: { id: string; matchId: string | null; endsLabel: string } | null;
   guest?: boolean;
   slug?: string;
@@ -31,7 +35,17 @@ function countLine(free: number, plans: number): string | null {
 
 const tile = "flex min-h-28 w-full flex-col items-start justify-between rounded-card border p-4 text-left";
 
-function TapButton({ emoji, phrase, note }: { emoji: string | null; phrase: string; note: string | null }) {
+function TapButton({
+  emoji,
+  phrase,
+  note,
+  popular,
+}: {
+  emoji: string | null;
+  phrase: string;
+  note: string | null;
+  popular: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
     <button
@@ -39,7 +53,12 @@ function TapButton({ emoji, phrase, note }: { emoji: string | null; phrase: stri
       disabled={pending}
       className={`${tile} border-line bg-surface shadow-sm transition active:scale-[0.99] disabled:opacity-60`}
     >
-      <span aria-hidden className="text-3xl">{emoji}</span>
+      <span className="flex w-full items-start justify-between gap-2">
+        <span aria-hidden className="text-3xl">{emoji}</span>
+        {popular && (
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">Popular now</span>
+        )}
+      </span>
       <span>
         <span className="block font-medium">{pending ? "Saving…" : `I'm free to ${phrase}`}</span>
         {note && <span className="mt-0.5 block text-xs text-muted">{note}</span>}
@@ -49,7 +68,19 @@ function TapButton({ emoji, phrase, note }: { emoji: string | null; phrase: stri
 }
 
 /** One soft tile. A tile you tapped says "You're free" with when it ends, and Undo. */
-export function QuietTile({ categoryId, emoji, phrase, freeFor, tap, guest = false, slug, free = 0, plans = 0 }: Props) {
+export function QuietTile({
+  categoryId,
+  emoji,
+  phrase,
+  freeFor,
+  mode,
+  areaId,
+  tap,
+  guest = false,
+  slug,
+  free = 0,
+  plans = 0,
+}: Props) {
   const [state, action] = useActionState(quietTap, {} as QuietState);
   const { ask } = useLoginGate();
 
@@ -99,7 +130,9 @@ export function QuietTile({ categoryId, emoji, phrase, freeFor, tap, guest = fal
     <form action={action} className="space-y-1">
       <input type="hidden" name="categoryId" value={categoryId} />
       <input type="hidden" name="freeFor" value={freeFor} />
-      <TapButton emoji={emoji} phrase={phrase} note={countLine(free, plans)} />
+      <input type="hidden" name="mode" value={mode} />
+      <input type="hidden" name="areaId" value={areaId} />
+      <TapButton emoji={emoji} phrase={phrase} note={countLine(free, plans)} popular={free > 0} />
       {state.error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{state.error}</p>}
     </form>
   );

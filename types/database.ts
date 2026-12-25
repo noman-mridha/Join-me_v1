@@ -699,6 +699,9 @@ export type Database = {
         Row: {
           area_id: number | null;
           free_for: string;
+          mode: Database["public"]["Enums"]["post_mode"];
+          slot_key: string | null;
+          ended_notice_at: string | null;
           category_id: number;
           created_at: string;
           expires_at: string;
@@ -985,6 +988,11 @@ export type Database = {
       leave_post: { Args: { p_post_id: string }; Returns: undefined };
       mark_meetup: { Args: { p_happened: boolean; p_post_id: string }; Returns: undefined };
       quiet_tap: { Args: { p_category_id: number; p_free_for: string; p_time_zone?: string }; Returns: Json };
+      say_free: {
+        Args: { p_category_id: number; p_when: string; p_mode: string; p_area_id?: number | null; p_time_zone?: string };
+        Returns: Json;
+      };
+      get_quiet_match_hints: { Args: { p_match_id: string }; Returns: Json };
       update_post: {
         Args: {
           p_area_id: number | null;

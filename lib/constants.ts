@@ -72,13 +72,17 @@ export const AVATAR_SIZE = 512;
 /** Change this date whenever the Terms, Privacy Policy or Community rules change. */
 export const TERMS_VERSION = "2026-12-19";
 
-/** How long an "I'm free" status lasts. */
+/** When someone is free, on "I'm free". People are matched only within the same choice. */
 export const FREE_FOR = [
-  { value: "hour", label: "1 hour" },
-  { value: "today", label: "Today" },
-  { value: "week", label: "This week" },
+  { value: "now", label: "Now", ends: "For the next 2 hours" },
+  { value: "evening", label: "This evening", ends: "Until 11 PM tonight" },
+  { value: "tomorrow", label: "Tomorrow", ends: "All day tomorrow" },
+  { value: "weekend", label: "This weekend", ends: "Friday and Saturday" },
 ] as const;
 export type FreeFor = (typeof FREE_FOR)[number]["value"];
+
+/** Older choices, still shown for statuses made before the change. */
+export const OLD_FREE_FOR: Record<string, string> = { hour: "For 1 hour", today: "Until the end of today", week: "This week" };
 
 /** Short questions people can answer on their profile. Keys match the database check in 0033. */
 export const PROFILE_PROMPTS = [

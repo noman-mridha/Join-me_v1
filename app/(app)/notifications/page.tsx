@@ -22,6 +22,9 @@ const ICONS: Record<string, string> = {
   waitlist_in: "🎟️",
   join_removed: "🚫",
   plan_reminder: "⏰",
+  new_plan: "🔔",
+  meet_again: "💫",
+  free_ended: "🌙",
   new_report: "🚩",
   new_feedback: "💬",
 };

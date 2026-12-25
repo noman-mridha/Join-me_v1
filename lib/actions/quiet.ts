@@ -12,11 +12,16 @@ export async function quietTap(_prev: QuietState, formData: FormData): Promise<Q
   const categoryId = Number(formData.get("categoryId"));
   if (!Number.isInteger(categoryId) || categoryId <= 0) return { error: "Pick something to do." };
   const freeFor = String(formData.get("freeFor") ?? "");
-  if (!FREE_FOR.some((f) => f.value === freeFor)) return { error: "Pick how long you are free." };
+  if (!FREE_FOR.some((f) => f.value === freeFor)) return { error: "Pick when you are free." };
+  const mode = String(formData.get("mode") ?? "");
+  if (mode !== "online" && mode !== "offline") return { error: "Pick online or in person." };
+  const area = Number(formData.get("areaId") ?? "");
   const { supabase, timeZone } = await getMe();
-  const { data, error } = await supabase.rpc("quiet_tap", {
+  const { data, error } = await supabase.rpc("say_free", {
     p_category_id: categoryId,
-    p_free_for: freeFor,
+    p_when: freeFor,
+    p_mode: mode,
+    p_area_id: mode === "offline" && Number.isInteger(area) && area > 0 ? area : null,
     p_time_zone: timeZone,
   });
   if (error) return { error: friendly(error, "That didn't work. Please try again.") };
