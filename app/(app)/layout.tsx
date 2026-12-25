@@ -7,6 +7,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { InstallPrompt } from "@/components/install/InstallPrompt";
 import { SideNavFallback, SideNavLinks, TabBarFallback, TabBarLinks } from "@/components/ui/TabBar";
 import { Logo } from "@/components/ui/Logo";
+import { BannedNotice } from "@/components/safety/BannedNotice";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -36,6 +37,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
         <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-4 lg:mx-0 lg:max-w-xl lg:px-0 lg:pb-12 lg:pt-6">
+          <Suspense fallback={null}>
+            <BannedNotice />
+          </Suspense>
           <Suspense fallback={null}>
             <InstallPrompt />
           </Suspense>
