@@ -11,7 +11,7 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
   const { supabase, userId, timeZone } = await getMe();
   if (id === userId) redirect("/me");
   const valid = /^[0-9a-f-]{36}$/i.test(id);
-  const view = valid ? await ProfileView({ supabase, userId: id, showSafety: true, tz: timeZone }) : null;
+  const view = valid ? await ProfileView({ supabase, userId: id, viewerId: userId, showSafety: true, tz: timeZone }) : null;
   return (
     view ?? (
       <>

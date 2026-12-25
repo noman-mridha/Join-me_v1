@@ -857,6 +857,7 @@ export type Database = {
         }[];
       };
       get_hosted_count: { Args: { p_user_id: string }; Returns: number };
+      get_joined_count: { Args: { p_user_id: string }; Returns: number };
       get_meetup_history: {
         Args: { p_user_id: string };
         Returns: {
