@@ -23,6 +23,7 @@ const ICONS: Record<string, string> = {
   join_removed: "🚫",
   plan_reminder: "⏰",
   new_report: "🚩",
+  new_feedback: "💬",
 };
 
 /** Only links inside the app, never anywhere else. */
