@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLoginGate } from "@/components/auth/LoginGate";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "@/components/ui/Icon";
@@ -12,6 +12,9 @@ export function NotificationBell() {
   const pathname = usePathname();
   const [count, setCount] = useState(0);
   const { signedIn, ask } = useLoginGate();
+  // False while the page is first being matched to what the server sent, true after.
+  // The login check can finish before this part is matched, so wait to swap in the button.
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -54,7 +57,7 @@ export function NotificationBell() {
     };
   }, [pathname, signedIn]);
 
-  if (signedIn === false) {
+  if (hydrated && signedIn === false) {
     return (
       <button
         type="button"
@@ -80,4 +83,8 @@ export function NotificationBell() {
       )}
     </Link>
   );
+}
+
+function subscribeNothing() {
+  return () => {};
 }
