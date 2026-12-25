@@ -136,6 +136,12 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
       {chat.kind === "join" && !isHost && chat.join_status === "confirmed" && (
         <p className="rounded-card bg-accent-soft p-3 text-sm">The host confirmed the plan. ✓</p>
       )}
+      {chat.kind === "join" && !isHost && chat.join_status === "joined" && chat.post_status === "active" && !chat.post_over && (
+        <p className="rounded-card bg-bg p-3 text-sm">
+          You&apos;re in. Agree the details here, then{" "}
+          {chat.members.find((m) => m.id !== chat.join_user_id)?.first_name ?? "the host"} will confirm the plan.
+        </p>
+      )}
 
       {chat.kind === "join" && !isHost && chat.post_id && chat.post_status === "active" && !chat.post_over &&
         (chat.join_status === "joined" || chat.join_status === "confirmed") && (

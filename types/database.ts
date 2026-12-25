@@ -244,6 +244,20 @@ export type Database = {
         Update: { answered_at?: string | null; created_at?: string; post_id?: string; status?: string; user_id?: string };
         Relationships: [];
       };
+      activity_follows: {
+        Row: { category_id: number; created_at: string; user_id: string };
+        ComputedFields: never;
+        Insert: { category_id: number; created_at?: string; user_id: string };
+        Update: { category_id?: number; created_at?: string; user_id?: string };
+        Relationships: [];
+      };
+      meet_again: {
+        Row: { created_at: string; from_user: string; post_id: string; to_user: string };
+        ComputedFields: never;
+        Insert: { created_at?: string; from_user: string; post_id: string; to_user: string };
+        Update: { created_at?: string; from_user?: string; post_id?: string; to_user?: string };
+        Relationships: [];
+      };
       meetup_confirmations: {
         Row: { created_at: string; from_user: string; post_id: string; to_user: string };
         ComputedFields: never;
@@ -866,6 +880,8 @@ export type Database = {
       get_hosted_count: { Args: { p_user_id: string }; Returns: number };
       get_joined_count: { Args: { p_user_id: string }; Returns: number };
       get_met_count: { Args: { p_user_id: string }; Returns: number };
+      get_free_overview: { Args: Record<PropertyKey, never>; Returns: { category_id: number; free_now: number; open_plans: number }[] };
+      say_meet_again: { Args: { p_post_id: string; p_user_id: string }; Returns: boolean };
       confirm_meetup: { Args: { p_post_id: string; p_user_id: string }; Returns: undefined };
       get_meetup_history: {
         Args: { p_user_id: string };

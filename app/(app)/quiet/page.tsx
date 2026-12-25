@@ -14,12 +14,14 @@ async function Tiles() {
   const viewer = await getViewer();
   const { data: categories } = await viewer.supabase
     .from("categories")
-    .select("id, emoji, quiet_phrase")
+    .select("id, slug, emoji, quiet_phrase")
     .eq("is_system", true)
     .order("sort_order");
   if (!viewer.userId) return <FreeGrid categories={categories ?? []} taps={{}} guest />;
 
   const { supabase, userId, timeZone } = await getMe();
+  const { data: overview } = await supabase.rpc("get_free_overview");
+  const counts = Object.fromEntries((overview ?? []).map((o) => [o.category_id, { free: o.free_now, plans: o.open_plans }]));
   const { data: taps } = await supabase
     .from("quiet_taps")
     .select("id, category_id, match_id, expires_at, free_for")
@@ -32,7 +34,7 @@ async function Tiles() {
       { id: t.id, matchId: t.match_id, endsLabel: endsLabel(t.free_for, t.expires_at, timeZone) },
     ]),
   );
-  return <FreeGrid categories={categories ?? []} taps={tapFor} />;
+  return <FreeGrid categories={categories ?? []} taps={tapFor} counts={counts} />;
 }
 
 export default function QuietPage() {

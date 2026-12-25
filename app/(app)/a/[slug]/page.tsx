@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LoginButton } from "@/components/auth/LoginGate";
 import { PostCard } from "@/components/feed/PostCard";
 import { ShareButton } from "@/components/plan/ShareButton";
+import { FollowActivity } from "@/components/feed/FollowActivity";
 import { FeedSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { publicDb } from "@/lib/public-db";
@@ -53,6 +54,9 @@ async function Activity({ params }: { params: Promise<{ slug: string }> }) {
   const tz = await viewerTimeZone();
   const { data: posts } = await publicDb().rpc("get_public_feed", { p_category_id: cat.id });
   const member = Boolean(viewer.userId);
+  const { data: follow } = member
+    ? await viewer.supabase.from("activity_follows").select("category_id").eq("category_id", cat.id).maybeSingle()
+    : { data: null };
   const start = `Start a ${cat.name.toLowerCase()} plan`;
 
   return (
@@ -93,6 +97,13 @@ async function Activity({ params }: { params: Promise<{ slug: string }> }) {
           className="min-h-12 w-full rounded-card bg-accent px-4 font-semibold text-accent-ink"
         />
       )}
+      <FollowActivity
+        categoryId={cat.id}
+        slug={cat.slug}
+        name={cat.name.toLowerCase()}
+        following={Boolean(follow)}
+        member={member}
+      />
       <ShareButton
         title={cat.name}
         path={`/a/${cat.slug}`}

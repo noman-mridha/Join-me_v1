@@ -5,6 +5,9 @@ export function SocialProofStrip({ lines }: { lines: string[] }) {
       <p className="rounded-card bg-accent-soft px-4 py-2.5 text-sm">Be the first to meet someone this week 👋</p>
     );
   }
+  if (lines.length === 1) {
+    return <p className="rounded-card bg-accent-soft px-4 py-2.5 text-sm">{lines[0]}</p>;
+  }
   const text = lines.join("  ·  ");
   return (
     <div className="overflow-hidden rounded-card bg-accent-soft py-2.5 text-sm">

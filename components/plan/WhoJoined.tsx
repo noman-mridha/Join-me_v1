@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
-import { answerJoinRequest, confirmMetForm } from "@/lib/actions/posts";
+import { answerJoinRequest, confirmMetForm, sayMeetAgainForm } from "@/lib/actions/posts";
 import { RemoveJoiner } from "@/components/plan/RemoveJoiner";
 
 export type Joiner = {
@@ -32,6 +32,7 @@ export function WhoJoined({
   canRemove = false,
   canConfirm = false,
   metIds = [],
+  againIds = [],
 }: {
   joiners: Joiner[];
   requests?: Request[];
@@ -41,6 +42,8 @@ export function WhoJoined({
   canConfirm?: boolean;
   /** People the host already said they met. */
   metIds?: string[];
+  /** People the host privately said they'd meet again. */
+  againIds?: string[];
 }) {
   const inCount = joiners.filter((j) => !j.left).length;
   return (
@@ -115,48 +118,74 @@ export function WhoJoined({
           {requests.length > 0 ? "Nobody is in yet." : "Nobody has joined yet. Share the plan to find people."}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line">
-          {joiners.map((j) => (
-            <li key={j.userId} className="flex min-h-14 flex-wrap items-center gap-3 py-2">
-              <Avatar url={j.avatarUrl} name={j.firstName} size={36} />
-              <div className="min-w-0 flex-1">
-                {j.firstName ? (
-                  <Link href={`/u/${j.userId}`} className="font-medium underline-offset-2 hover:underline">
-                    {j.firstName}
+        <>
+          {canConfirm && (
+            <p className="mt-2 text-sm text-muted">
+              Tap who you met. &quot;Meet again&quot; stays private: they only know if they say yes too.
+            </p>
+          )}
+          <ul className="mt-3 divide-y divide-line">
+            {joiners.map((j) => (
+              <li key={j.userId} className="flex min-h-14 flex-wrap items-center gap-3 py-2">
+                <Avatar url={j.avatarUrl} name={j.firstName} size={36} />
+                <div className="min-w-0 flex-1">
+                  {j.firstName ? (
+                    <Link href={`/u/${j.userId}`} className="font-medium underline-offset-2 hover:underline">
+                      {j.firstName}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">Someone</span>
+                  )}
+                  <p className="text-sm text-muted">{j.removed ? "Removed" : j.left ? "Left the plan" : "Joined"}</p>
+                </div>
+                {canRemove && !j.left && <RemoveJoiner postId={postId} userId={j.userId} name={j.firstName} />}
+                {canConfirm &&
+                  !j.left &&
+                  !j.removed &&
+                  (metIds.includes(j.userId) ? (
+                    <span className="flex min-h-11 items-center px-2 text-sm font-medium text-accent">✓ Met</span>
+                  ) : (
+                    <form action={confirmMetForm}>
+                      <input type="hidden" name="postId" value={postId} />
+                      <input type="hidden" name="userId" value={j.userId} />
+                      <button
+                        className="min-h-11 rounded-full border border-line px-4 text-sm font-medium"
+                        aria-label={`We met ${j.firstName ?? "this person"}`}
+                      >
+                        We met
+                      </button>
+                    </form>
+                  ))}
+                {canConfirm &&
+                  !j.left &&
+                  !j.removed &&
+                  (againIds.includes(j.userId) ? (
+                    <span className="flex min-h-11 items-center px-2 text-sm text-muted">You&apos;d meet again</span>
+                  ) : (
+                    <form action={sayMeetAgainForm}>
+                      <input type="hidden" name="postId" value={postId} />
+                      <input type="hidden" name="userId" value={j.userId} />
+                      <button
+                        className="min-h-11 rounded-full border border-line px-4 text-sm font-medium"
+                        aria-label={`Meet ${j.firstName ?? "this person"} again. They only know if they say yes too.`}
+                      >
+                        Meet again
+                      </button>
+                    </form>
+                  ))}
+                {j.chatId && (
+                  <Link
+                    href={`/chats/${j.chatId}`}
+                    className="flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-medium"
+                    aria-label={`Chat with ${j.firstName ?? "this person"}`}
+                  >
+                    Chat
                   </Link>
-                ) : (
-                  <span className="font-medium">Someone</span>
                 )}
-                <p className="text-sm text-muted">{j.removed ? "Removed" : j.left ? "Left the plan" : "Joined"}</p>
-              </div>
-              {canRemove && !j.left && <RemoveJoiner postId={postId} userId={j.userId} name={j.firstName} />}
-              {canConfirm && !j.left && !j.removed &&
-                (metIds.includes(j.userId) ? (
-                  <span className="flex min-h-11 items-center px-2 text-sm font-medium text-accent">✓ Met</span>
-                ) : (
-                  <form action={confirmMetForm}>
-                    <input type="hidden" name="postId" value={postId} />
-                    <input type="hidden" name="userId" value={j.userId} />
-                    <button
-                      className="min-h-11 rounded-full border border-line px-4 text-sm font-medium"
-                      aria-label={`We met ${j.firstName ?? "this person"}`}
-                    >
-                      We met
-                    </button>
-                  </form>
-                ))}
-              {j.chatId && (
-                <Link
-                  href={`/chats/${j.chatId}`}
-                  className="flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-medium"
-                  aria-label={`Chat with ${j.firstName ?? "this person"}`}
-                >
-                  Chat
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

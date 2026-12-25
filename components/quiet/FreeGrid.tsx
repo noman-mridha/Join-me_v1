@@ -4,11 +4,23 @@ import { useState } from "react";
 import { QuietTile } from "@/components/quiet/QuietTile";
 import { FREE_FOR, type FreeFor } from "@/lib/constants";
 
-type Category = { id: number; emoji: string | null; quiet_phrase: string };
+type Category = { id: number; slug: string; emoji: string | null; quiet_phrase: string };
+type Counts = Record<number, { free: number; plans: number }>;
 type Tap = { id: string; matchId: string | null; endsLabel: string };
 
 /** "How long are you free?" then one tile per activity. */
-export function FreeGrid({ categories, taps, guest = false }: { categories: Category[]; taps: Record<number, Tap>; guest?: boolean }) {
+export function FreeGrid({
+  categories,
+  taps,
+  counts = {},
+  guest = false,
+}: {
+  categories: Category[];
+  taps: Record<number, Tap>;
+  /** How many others are free, and how many plans are open, for each activity. */
+  counts?: Counts;
+  guest?: boolean;
+}) {
   const [freeFor, setFreeFor] = useState<FreeFor>("today");
   return (
     <div className="space-y-4">
@@ -42,6 +54,9 @@ export function FreeGrid({ categories, taps, guest = false }: { categories: Cate
             freeFor={freeFor}
             tap={taps[c.id] ?? null}
             guest={guest}
+            slug={c.slug}
+            free={counts[c.id]?.free ?? 0}
+            plans={counts[c.id]?.plans ?? 0}
           />
         ))}
       </div>

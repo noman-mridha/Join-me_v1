@@ -176,6 +176,18 @@ export async function confirmMetForm(formData: FormData) {
   await confirmMet(String(formData.get("postId") ?? ""), String(formData.get("userId") ?? ""));
 }
 
+/** Say privately that you'd like to meet someone again. Both are told only if both say yes. */
+export async function sayMeetAgain(postId: string, userId: string): Promise<boolean> {
+  const { supabase } = await getMe();
+  const { data } = await supabase.rpc("say_meet_again", { p_post_id: postId, p_user_id: userId });
+  revalidatePath(`/p/${postId}`);
+  return data === true;
+}
+
+export async function sayMeetAgainForm(formData: FormData) {
+  await sayMeetAgain(String(formData.get("postId") ?? ""), String(formData.get("userId") ?? ""));
+}
+
 /** The host removes someone from the plan. */
 export async function removeJoiner(formData: FormData) {
   const postId = String(formData.get("postId") ?? "");

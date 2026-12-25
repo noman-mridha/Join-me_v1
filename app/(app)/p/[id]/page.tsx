@@ -100,6 +100,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   let joiners: Joiner[] = [];
   let requests: Request[] = [];
   let metIds: string[] = [];
+  let againIds: string[] = [];
   // A tip before joining, for someone whose profile has no photo and no answers yet.
   let thinProfile = false;
   if (me && !mine && !post.is_over) {
@@ -113,6 +114,12 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       .eq("post_id", post.id)
       .eq("from_user", viewer.userId ?? "");
     metIds = (met ?? []).map((m) => m.to_user);
+    const { data: again } = await viewer.supabase
+      .from("meet_again")
+      .select("to_user")
+      .eq("post_id", post.id)
+      .eq("from_user", viewer.userId ?? "");
+    againIds = (again ?? []).map((m) => m.to_user);
   }
   if (mine) {
     const [{ data: joins }, { data: convs }] = await Promise.all([
@@ -406,6 +413,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           canRemove={!post.is_over}
           canConfirm={post.is_over}
           metIds={metIds}
+          againIds={againIds}
         />
       )}
 
