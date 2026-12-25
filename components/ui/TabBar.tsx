@@ -1,7 +1,9 @@
 "use client";
 
-import { MemberLink } from "@/components/auth/LoginGate";
+import { MemberLink, useLoginGate } from "@/components/auth/LoginGate";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
 const TABS = [
@@ -12,12 +14,54 @@ const TABS = [
   { href: "/me", label: "Me", icon: "user", reason: "Log in to see your profile" },
 ] as const satisfies readonly { href: string; label: string; icon: IconName; reason: string; primary?: boolean }[];
 
+/** How many chats have messages you haven't read. Checks again on each page change, when you come back to the app, and every minute. */
+function useUnreadChats(pathname: string | null, wide: boolean) {
+  const { signedIn } = useLoginGate();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return;
+    // The tab bar and the side menu are both on the page; only the one on screen asks.
+    if (window.matchMedia("(min-width: 1024px)").matches !== wide) return;
+    const supabase = createClient();
+    let active = true;
+    const load = async () => {
+      const { data } = await supabase.rpc("get_my_chats");
+      if (active) setCount((data ?? []).filter((c) => c.unread).length);
+    };
+    void load();
+    const onShow = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 60_000);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onShow);
+      window.clearInterval(timer);
+    };
+  }, [signedIn, pathname, wide]);
+  return signedIn ? count : 0;
+}
+
+function Badge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-accent-ink">
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
+const unreadLabel = (count: number) => (count > 0 ? `, ${count} unread` : "");
+
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-function Tabs({ pathname }: { pathname: string | null }) {
+function Tabs({ pathname, unread }: { pathname: string | null; unread: number }) {
   return (
     <ul className="mx-auto flex max-w-md items-stretch justify-around px-2">
       {TABS.map((tab) => {
@@ -37,9 +81,15 @@ function Tabs({ pathname }: { pathname: string | null }) {
                   <Icon name={tab.icon} size={22} />
                 </span>
               ) : (
-                <Icon name={tab.icon} size={22} />
+                <span className="relative">
+                  <Icon name={tab.icon} size={22} />
+                  {tab.href === "/chats" && <Badge count={unread} />}
+                </span>
               )}
-              <span>{tab.label}</span>
+              <span>
+                {tab.label}
+                {tab.href === "/chats" && <span className="sr-only">{unreadLabel(unread)}</span>}
+              </span>
             </MemberLink>
           </li>
         );
@@ -49,7 +99,7 @@ function Tabs({ pathname }: { pathname: string | null }) {
 }
 
 /** The same links as a list down the left side, for wide screens. */
-function Side({ pathname }: { pathname: string | null }) {
+function Side({ pathname, unread }: { pathname: string | null; unread: number }) {
   return (
     <ul className="space-y-1">
       {TABS.map((tab) => {
@@ -79,8 +129,12 @@ function Side({ pathname }: { pathname: string | null }) {
                 active ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-accent-soft/60"
               }`}
             >
-              <Icon name={tab.icon} size={22} />
+              <span className="relative">
+                <Icon name={tab.icon} size={22} />
+                {tab.href === "/chats" && <Badge count={unread} />}
+              </span>
               {tab.label}
+              {tab.href === "/chats" && <span className="sr-only">{unreadLabel(unread)}</span>}
             </MemberLink>
           </li>
         );
@@ -91,19 +145,21 @@ function Side({ pathname }: { pathname: string | null }) {
 
 /** Tabs with the current page highlighted. */
 export function TabBarLinks() {
-  return <Tabs pathname={usePathname()} />;
+  const pathname = usePathname();
+  return <Tabs pathname={pathname} unread={useUnreadChats(pathname, false)} />;
 }
 
 /** Shown while the current page is still unknown (no tab highlighted). */
 export function TabBarFallback() {
-  return <Tabs pathname={null} />;
+  return <Tabs pathname={null} unread={0} />;
 }
 
 /** Side menu with the current page highlighted. */
 export function SideNavLinks() {
-  return <Side pathname={usePathname()} />;
+  const pathname = usePathname();
+  return <Side pathname={pathname} unread={useUnreadChats(pathname, true)} />;
 }
 
 export function SideNavFallback() {
-  return <Side pathname={null} />;
+  return <Side pathname={null} unread={0} />;
 }
