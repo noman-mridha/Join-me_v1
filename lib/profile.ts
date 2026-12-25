@@ -44,3 +44,24 @@ export function lookingForLabel(value: string): string {
   const l = LOOKING_FOR.find((x) => x.value === value);
   return l ? `${l.emoji} ${l.label}` : value;
 }
+
+export type Starter = { label: string; text: string };
+
+/** Ways to start a chat from someone's profile answers. */
+export function chatStarters(name: string, answers: PromptAnswer[], max = 2): Starter[] {
+  const clean = (a: string) => a.trim().replace(/[.!]+$/, "");
+  const short = (a: string) => (a.length > 40 ? `${a.slice(0, 38).trimEnd()}…` : a);
+  return answers.slice(0, max).map(({ q, a }) => {
+    const answer = clean(a);
+    switch (q) {
+      case "ask_me":
+        return { label: `Ask ${name} about ${short(answer)}`, text: `Hi ${name}! Your profile says to ask you about ${answer}. How did you get into it?` };
+      case "learning":
+        return { label: `Ask how learning ${short(answer)} is going`, text: `Hi ${name}! I saw you're learning ${answer}. How is it going?` };
+      case "good_talk":
+        return { label: `Talk about ${short(answer)}`, text: `Hi ${name}! You said a good talk for you is ${answer}. Shall we start there?` };
+      default:
+        return { label: `Ask about "${short(answer)}"`, text: `Hi ${name}! I liked your answer "${answer}". Tell me more?` };
+    }
+  });
+}

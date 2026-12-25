@@ -32,7 +32,7 @@ export async function ProfileView({
   showSafety?: boolean;
 }) {
   const others = viewerId && viewerId !== userId;
-  const [{ data: profile }, { data: interests }, { data: hosted }, { data: joined }, { data: history }, viewer] =
+  const [{ data: profile }, { data: interests }, { data: hosted }, { data: joined }, { data: met }, { data: history }, viewer] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -42,6 +42,7 @@ export async function ProfileView({
       supabase.from("profile_interests").select("categories(name, emoji, sort_order)").eq("profile_id", userId),
       supabase.rpc("get_hosted_count", { p_user_id: userId }),
       supabase.rpc("get_joined_count", { p_user_id: userId }),
+      supabase.rpc("get_met_count", { p_user_id: userId }),
       supabase.rpc("get_meetup_history", { p_user_id: userId }),
       others
         ? Promise.all([
@@ -101,8 +102,10 @@ export async function ProfileView({
             <dd className="text-lg font-semibold">{meetups}</dd>
           </div>
           <div className="rounded-card bg-accent-soft p-2">
-            <dt className="text-xs text-muted">Hosted</dt>
-            <dd className="text-lg font-semibold">{hosted ?? 0}</dd>
+            <dt className="text-xs text-muted">Met in person</dt>
+            <dd className="text-lg font-semibold">
+              {met ?? 0} <span className="sr-only">{met === 1 ? "person says they met them" : "people say they met them"}</span>
+            </dd>
           </div>
           <div className="rounded-card bg-accent-soft p-2">
             <dt className="text-xs text-muted">Member since</dt>
@@ -180,7 +183,9 @@ export async function ProfileView({
       )}
 
       <section>
-        <h2 className="mb-2 font-semibold">Meetups hosted</h2>
+        <h2 className="mb-2 font-semibold">
+          Meetups hosted <span className="font-normal text-muted">· {hosted ?? 0}</span>
+        </h2>
         {history && history.length > 0 ? (
           <ul className="divide-y divide-line rounded-card border border-line bg-surface">
             {history.map((h) => (

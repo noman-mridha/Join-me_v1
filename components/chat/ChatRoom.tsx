@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { QUICK_REPLIES, LIMITS } from "@/lib/constants";
+import type { Starter } from "@/lib/profile";
 import { markChatRead, sendMessage, type ChatMessage } from "@/lib/actions/chat";
 import { createClient } from "@/lib/supabase/client";
 import { checkMessage, readerWarning, senderWarning } from "@/lib/chat-safety";
@@ -18,13 +19,15 @@ type Props = {
   isGroup: boolean;
   /** The viewer's time zone, so server and browser show the same times. */
   tz: string;
+  /** Questions from the other person's profile answers, until you send your first message. */
+  starters?: Starter[];
 };
 
 function addUnique(list: ChatMessage[], m: ChatMessage) {
   return list.some((x) => x.id === m.id) ? list : [...list, m].sort((a, b) => a.id - b.id);
 }
 
-export function ChatRoom({ conversationId, me, names, initial, canMessage, isGroup, tz }: Props) {
+export function ChatRoom({ conversationId, me, names, initial, canMessage, isGroup, tz, starters = [] }: Props) {
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState<string>();
@@ -133,6 +136,24 @@ export function ChatRoom({ conversationId, me, names, initial, canMessage, isGro
       <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] lg:bottom-0 -mx-4 lg:mx-0 lg:px-0 border-t border-line bg-bg/95 px-4 pb-2 pt-2 backdrop-blur">
         {canMessage ? (
           <>
+            {starters.length > 0 && !messages.some((m) => m.sender_id === me) && (
+              <div className="mb-2 space-y-1">
+                <p className="text-xs text-muted">From their profile</p>
+                <div className="flex flex-wrap gap-2">
+                  {starters.map((st) => (
+                    <button
+                      key={st.label}
+                      type="button"
+                      onClick={() => setText(st.text)}
+                      className="min-h-11 rounded-full bg-accent-soft px-3 text-left text-sm"
+                      aria-label={`${st.label}. Puts a message in the box for you to edit.`}
+                    >
+                      💬 {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2" aria-label="Quick replies">
               {QUICK_REPLIES.map((q) => (
                 <button

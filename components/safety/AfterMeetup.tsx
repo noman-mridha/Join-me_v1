@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { confirmMet } from "@/lib/actions/posts";
 import { Sheet } from "@/components/ui/Sheet";
 import { ReportForm, type Member } from "@/components/safety/ReportForm";
 
@@ -36,6 +37,7 @@ export function AfterMeetup({ meetups }: { meetups: EndedMeetup[] }) {
     () => null,
   );
   const [reporting, setReporting] = useState(false);
+  const [saving, startSaving] = useTransition();
 
   if (raw === null) return null;
   const done = parseDone(raw);
@@ -57,14 +59,22 @@ export function AfterMeetup({ meetups }: { meetups: EndedMeetup[] }) {
       <p className="font-medium">
         How did it go with {name} at “{m.title}”?
       </p>
-      <p className="mt-1 text-sm text-muted">If anything felt wrong, tell us. Only our team sees it.</p>
+      <p className="mt-1 text-sm text-muted">
+        Saying you met shows on {name}&apos;s profile and helps others trust them. If anything felt wrong, tell us. Only our team sees it.
+      </p>
       <div className="mt-3 flex gap-2">
         <button
           type="button"
-          onClick={finish}
-          className="min-h-11 flex-1 rounded-card bg-accent font-semibold text-accent-ink"
+          disabled={saving}
+          onClick={() =>
+            startSaving(async () => {
+              await confirmMet(m.postId, m.host.id);
+              finish();
+            })
+          }
+          className="min-h-11 flex-1 rounded-card bg-accent font-semibold text-accent-ink disabled:opacity-60"
         >
-          All good
+          {saving ? "Saving…" : "We met, all good"}
         </button>
         <button
           type="button"
@@ -74,6 +84,9 @@ export function AfterMeetup({ meetups }: { meetups: EndedMeetup[] }) {
           Report a problem
         </button>
       </div>
+      <button type="button" onClick={finish} className="mt-2 min-h-11 w-full text-sm text-muted underline-offset-2 hover:underline">
+        We didn&apos;t meet
+      </button>
       <Sheet open={reporting} onClose={() => setReporting(false)} title={`Report ${name}`}>
         {reporting && (
           <ReportForm

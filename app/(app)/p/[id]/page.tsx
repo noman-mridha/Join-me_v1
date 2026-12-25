@@ -99,6 +99,15 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   // The host sees everyone who joined, with their chats.
   let joiners: Joiner[] = [];
   let requests: Request[] = [];
+  let metIds: string[] = [];
+  if (mine && post.is_over) {
+    const { data: met } = await viewer.supabase
+      .from("meetup_confirmations")
+      .select("to_user")
+      .eq("post_id", post.id)
+      .eq("from_user", viewer.userId ?? "");
+    metIds = (met ?? []).map((m) => m.to_user);
+  }
   if (mine) {
     const [{ data: joins }, { data: convs }] = await Promise.all([
       viewer.supabase
@@ -372,7 +381,16 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      {mine && <WhoJoined joiners={joiners} requests={requests} postId={post.id} canRemove={!post.is_over} />}
+      {mine && (
+        <WhoJoined
+          joiners={joiners}
+          requests={requests}
+          postId={post.id}
+          canRemove={!post.is_over}
+          canConfirm={post.is_over}
+          metIds={metIds}
+        />
+      )}
 
       {!post.is_over && <ShareButton title={post.title} path={`/p/${post.id}`} />}
 

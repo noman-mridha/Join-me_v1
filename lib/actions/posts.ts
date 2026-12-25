@@ -164,6 +164,18 @@ export async function answerJoinRequest(formData: FormData) {
   revalidatePath(`/p/${postId}`);
 }
 
+/** Say you met someone at a plan that has happened. Shows on their profile as "Met by". */
+export async function confirmMet(postId: string, userId: string): Promise<boolean> {
+  const { supabase } = await getMe();
+  const { error } = await supabase.rpc("confirm_meetup", { p_post_id: postId, p_user_id: userId });
+  revalidatePath(`/p/${postId}`);
+  return !error;
+}
+
+export async function confirmMetForm(formData: FormData) {
+  await confirmMet(String(formData.get("postId") ?? ""), String(formData.get("userId") ?? ""));
+}
+
 /** The host removes someone from the plan. */
 export async function removeJoiner(formData: FormData) {
   const postId = String(formData.get("postId") ?? "");

@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { confirmPlan } from "@/lib/actions/chat";
 import { getMe } from "@/lib/me";
 import { planTime } from "@/lib/time";
+import { chatStarters, readPrompts, type Starter } from "@/lib/profile";
 
 type ChatInfo = {
   id: string;
@@ -56,6 +57,13 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
     .limit(100);
   const messages = (rows ?? []).reverse();
   const names = Object.fromEntries(chat.members.map((m) => [m.id, m.first_name ?? "Someone"]));
+  // In a one-to-one chat, ideas to start from the other person's profile answers.
+  const others = chat.members.filter((m) => m.id !== userId);
+  let starters: Starter[] = [];
+  if (others.length === 1 && !messages.some((m) => m.sender_id === userId)) {
+    const { data: them } = await supabase.from("profiles").select("prompts").eq("id", others[0].id).maybeSingle();
+    starters = chatStarters(others[0].first_name ?? "there", readPrompts(them?.prompts));
+  }
   const isHost = chat.host_id === userId;
   const joiner = chat.members.find((m) => m.id === chat.join_user_id);
   const who = chat.members.map((m) => m.first_name).join(", ");
@@ -142,6 +150,7 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
         canMessage={chat.can_message}
         isGroup={chat.kind === "quiet_match"}
         tz={timeZone}
+        starters={starters}
       />
     </div>
   );

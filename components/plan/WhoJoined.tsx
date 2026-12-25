@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
-import { answerJoinRequest } from "@/lib/actions/posts";
+import { answerJoinRequest, confirmMetForm } from "@/lib/actions/posts";
 import { RemoveJoiner } from "@/components/plan/RemoveJoiner";
 
 export type Joiner = {
@@ -30,11 +30,17 @@ export function WhoJoined({
   requests = [],
   postId,
   canRemove = false,
+  canConfirm = false,
+  metIds = [],
 }: {
   joiners: Joiner[];
   requests?: Request[];
   postId: string;
   canRemove?: boolean;
+  /** The plan has happened, so the host can say who they met. */
+  canConfirm?: boolean;
+  /** People the host already said they met. */
+  metIds?: string[];
 }) {
   const inCount = joiners.filter((j) => !j.left).length;
   return (
@@ -124,6 +130,21 @@ export function WhoJoined({
                 <p className="text-sm text-muted">{j.removed ? "Removed" : j.left ? "Left the plan" : "Joined"}</p>
               </div>
               {canRemove && !j.left && <RemoveJoiner postId={postId} userId={j.userId} name={j.firstName} />}
+              {canConfirm && !j.left && !j.removed &&
+                (metIds.includes(j.userId) ? (
+                  <span className="flex min-h-11 items-center px-2 text-sm font-medium text-accent">✓ Met</span>
+                ) : (
+                  <form action={confirmMetForm}>
+                    <input type="hidden" name="postId" value={postId} />
+                    <input type="hidden" name="userId" value={j.userId} />
+                    <button
+                      className="min-h-11 rounded-full border border-line px-4 text-sm font-medium"
+                      aria-label={`We met ${j.firstName ?? "this person"}`}
+                    >
+                      We met
+                    </button>
+                  </form>
+                ))}
               {j.chatId && (
                 <Link
                   href={`/chats/${j.chatId}`}
