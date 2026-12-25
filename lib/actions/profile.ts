@@ -19,6 +19,12 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { firstName, interests } = parsed.data;
+  // Optional extras, so a new profile isn't empty when a host first sees it.
+  const extras = profileSchema.pick({ prompts: true, lookingFor: true }).safeParse({
+    prompts: [{ q: formData.get("promptQ0") ?? "", a: formData.get("promptA0") ?? "" }].filter((p) => String(p.a).trim() !== ""),
+    lookingFor: formData.getAll("lookingFor"),
+  });
+  if (!extras.success) return { error: firstError(extras.error) };
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -40,6 +46,8 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
       time_zone: isTimeZone(formData.get("timeZone")) ? String(formData.get("timeZone")) : null,
       terms_accepted_at: new Date().toISOString(),
       terms_version: TERMS_VERSION,
+      prompts: extras.data.prompts,
+      looking_for: extras.data.lookingFor,
     })
     .eq("id", userId);
   if (error) return { error: "We couldn't save your profile. Please try again." };

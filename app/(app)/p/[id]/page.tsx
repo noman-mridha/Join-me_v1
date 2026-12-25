@@ -100,6 +100,12 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
   let joiners: Joiner[] = [];
   let requests: Request[] = [];
   let metIds: string[] = [];
+  // A tip before joining, for someone whose profile has no photo and no answers yet.
+  let thinProfile = false;
+  if (me && !mine && !post.is_over) {
+    const { data: self } = await viewer.supabase.from("profiles").select("avatar_url, prompts").eq("id", me).maybeSingle();
+    thinProfile = Boolean(self) && !self?.avatar_url && readPrompts(self?.prompts).length === 0;
+  }
   if (mine && post.is_over) {
     const { data: met } = await viewer.supabase
       .from("meetup_confirmations")
@@ -371,7 +377,18 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
         ) : myRequest === "declined" ? (
           <p className="rounded-card bg-bg p-4 text-center text-muted">The host can&apos;t take you on this plan.</p>
         ) : (
-          <JoinButton postId={post.id} label={needsApproval ? "Ask to join" : "Join"} />
+          <div className="space-y-2">
+            {thinProfile && (
+              <p role="note" className="rounded-card bg-accent-soft p-3 text-sm">
+                Hosts are more likely to say yes when they can see who you are.{" "}
+                <Link href="/me" className="font-medium text-accent underline underline-offset-2">
+                  Add a photo or a short answer
+                </Link>
+                .
+              </p>
+            )}
+            <JoinButton postId={post.id} label={needsApproval ? "Ask to join" : "Join"} />
+          </div>
         )
       )}
 

@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { completeOnboarding, type FormState } from "@/lib/actions/profile";
 import { SubmitButton } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
-import { LIMITS } from "@/lib/constants";
+import { LIMITS, LOOKING_FOR, PROFILE_PROMPTS, PROMPT_ANSWER_MAX } from "@/lib/constants";
 
 type Props = {
   categories: { id: number; name: string; emoji: string | null }[];
@@ -57,6 +57,43 @@ export function OnboardingForm({ categories }: Props) {
         </div>
       </fieldset>
 
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">What are you here to find? (optional)</legend>
+        <div className="flex flex-wrap gap-2">
+          {LOOKING_FOR.map((l) => (
+            <label key={l.value} className="cursor-pointer">
+              <input type="checkbox" name="lookingFor" value={l.value} className="peer sr-only" />
+              <span className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 peer-checked:border-accent peer-checked:bg-accent-soft peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+                <span aria-hidden>{l.emoji}</span>
+                {l.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium" id="first-answer">
+          Tell people one thing about you (optional)
+        </p>
+        <p className="text-sm text-muted">Hosts can read this before they say yes. You can add more answers later.</p>
+        <label htmlFor="promptQ0" className="sr-only">Question</label>
+        <select id="promptQ0" name="promptQ0" defaultValue="when_we_meet" aria-describedby="first-answer" className={field}>
+          {PROFILE_PROMPTS.map((p) => (
+            <option key={p.key} value={p.key}>{p.label}</option>
+          ))}
+        </select>
+        <label htmlFor="promptA0" className="sr-only">Your answer</label>
+        <textarea
+          id="promptA0"
+          name="promptA0"
+          maxLength={PROMPT_ANSWER_MAX}
+          rows={2}
+          placeholder="Your answer"
+          className={`${field} py-3`}
+        />
+      </div>
+
       <div className="space-y-3 rounded-card border border-line bg-surface p-4">
         <label className="flex min-h-11 items-start gap-3">
           <input type="checkbox" name="adult" required className="mt-1 size-5 accent-accent" />
@@ -84,7 +121,7 @@ export function OnboardingForm({ categories }: Props) {
 
       <FormError message={state.error} />
       <SubmitButton pendingText="Saving…">Let&apos;s go</SubmitButton>
-      <p className="text-center text-sm text-muted">You can add a photo and bio later.</p>
+      <p className="text-center text-sm text-muted">You can add a photo and more about you later.</p>
     </form>
   );
 }
